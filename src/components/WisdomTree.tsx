@@ -1,7 +1,60 @@
 "use client";
 
 import React, { useState } from "react";
-import { Sparkles, MessageCircle, Sprout } from "lucide-react";
+import { Sparkles, MessageCircle, Sprout, Lock, CheckCircle2 } from "lucide-react";
+
+interface TreeStage {
+  level: number;
+  name: string;
+  minPoints: number;
+  imageUrl: string;
+  heightHint: string;
+}
+
+const TREE_STAGES: TreeStage[] = [
+  {
+    level: 0,
+    name: "Semilla Dormida",
+    minPoints: 0,
+    imageUrl: "/assets/tree-stage-0.jpg",
+    heightHint: "0 cm",
+  },
+  {
+    level: 1,
+    name: "Brote Despierto",
+    minPoints: 1,
+    imageUrl: "/assets/tree-stage-1.jpg",
+    heightHint: "12–48 cm",
+  },
+  {
+    level: 2,
+    name: "Árbol de la Sabiduría",
+    minPoints: 50,
+    imageUrl: "/assets/tree-stage-2.jpg",
+    heightHint: "1.2–3.2 m",
+  },
+  {
+    level: 3,
+    name: "Quinual en Flor",
+    minPoints: 120,
+    imageUrl: "/assets/eco-island-3d.jpg",
+    heightHint: "3.5–8.0 m",
+  },
+  {
+    level: 4,
+    name: "Guardián Ancestral",
+    minPoints: 200,
+    imageUrl: "/assets/eco-island-3d.jpg",
+    heightHint: "8.5–20 m",
+  },
+  {
+    level: 5,
+    name: "Árbol Maestro",
+    minPoints: 300,
+    imageUrl: "/assets/eco-island-3d.jpg",
+    heightHint: "20+ m",
+  },
+];
 
 interface WisdomTreeProps {
   points: number;
@@ -94,6 +147,99 @@ export const WisdomTree: React.FC<WisdomTreeProps> = ({
           <p className="text-[11px] text-slate-600 font-medium leading-snug mt-0.5">
             “{WISDOM_TIPS[tipIdx]}”
           </p>
+        </div>
+      </div>
+
+      {/* Evolución de Niveles del Árbol (Bloqueado / Desbloqueado según puntos) */}
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full mt-3.5 bg-white border border-slate-200/80 rounded-2xl p-3 text-left cursor-default"
+      >
+        <div className="flex items-center justify-between mb-2.5">
+          <span className="text-[10px] font-black uppercase tracking-wider text-[#18181A]">
+            Niveles del Árbol ({TREE_STAGES.filter((s) => points >= s.minPoints).length}/
+            {TREE_STAGES.length})
+          </span>
+          <span className="text-[10px] font-bold text-emerald-700">
+            {points} EcoPuntos
+          </span>
+        </div>
+
+        <div className="grid grid-cols-3 gap-2">
+          {TREE_STAGES.map((stage) => {
+            const isUnlocked = points >= stage.minPoints;
+            const isCurrent = level === stage.level;
+            const missingPts = Math.max(0, stage.minPoints - points);
+
+            return (
+              <div
+                key={stage.level}
+                title={
+                  isUnlocked
+                    ? `Nivel ${stage.level}: ${stage.name} (Desbloqueado)`
+                    : `Nivel ${stage.level}: ${stage.name} · Faltan ${missingPts} EcoPuntos`
+                }
+                className={`relative rounded-xl p-2 border flex flex-col items-center text-center transition-all ${
+                  isCurrent
+                    ? "bg-emerald-50/90 border-emerald-500 ring-2 ring-emerald-500/20"
+                    : isUnlocked
+                    ? "bg-[#F8FAF8] border-emerald-200"
+                    : "bg-slate-50 border-slate-200/80 opacity-75"
+                }`}
+              >
+                <div className="relative w-11 h-11 rounded-lg overflow-hidden bg-white border border-slate-100 mb-1.5 flex items-center justify-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={stage.imageUrl}
+                    alt={`Nivel ${stage.level} ${stage.name}`}
+                    className={`w-full h-full object-contain mix-blend-multiply transition-all ${
+                      isUnlocked ? "" : "grayscale contrast-75 opacity-45"
+                    }`}
+                  />
+                  {!isUnlocked && (
+                    <div className="absolute inset-0 bg-slate-900/20 flex items-center justify-center">
+                      <div className="w-5 h-5 rounded-full bg-slate-900/85 text-white flex items-center justify-center shadow-xs">
+                        <Lock className="w-2.5 h-2.5" />
+                      </div>
+                    </div>
+                  )}
+                  {isUnlocked && (
+                    <span className="absolute top-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-600 text-white flex items-center justify-center">
+                      <CheckCircle2 className="w-2.5 h-2.5" />
+                    </span>
+                  )}
+                </div>
+
+                <span
+                  className={`text-[9px] font-black leading-tight ${
+                    isCurrent
+                      ? "text-emerald-800"
+                      : isUnlocked
+                      ? "text-[#18181A]"
+                      : "text-slate-400"
+                  }`}
+                >
+                  Nv.{stage.level} · {stage.name}
+                </span>
+
+                <span
+                  className={`text-[8px] font-bold mt-0.5 px-1.5 py-0.5 rounded-full ${
+                    isCurrent
+                      ? "bg-emerald-600 text-white"
+                      : isUnlocked
+                      ? "bg-emerald-100 text-emerald-800"
+                      : "bg-slate-200/80 text-slate-600"
+                  }`}
+                >
+                  {isCurrent
+                    ? "Actual"
+                    : isUnlocked
+                    ? "Desbloqueado"
+                    : `🔒 ${stage.minPoints} pts`}
+                </span>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

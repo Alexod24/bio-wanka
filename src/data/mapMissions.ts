@@ -15,6 +15,11 @@ export interface PlantMarkerData {
   imageUrl: string;
   plantId?: string;
   expectedCode?: string;
+  curationStatus?: "pending" | "assigned" | "official" | "rejected";
+  discoveredBy?: string;
+  discoveredByInstitution?: string;
+  botanicalFamily?: string;
+  assignedInspector?: string;
   urgentBadge?: {
     label: string;
     tone: "orange" | "emerald" | "blue" | "purple";

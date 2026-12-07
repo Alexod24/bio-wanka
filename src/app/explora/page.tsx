@@ -54,10 +54,13 @@ export default function ExploraPage() {
     logout,
     updateAvatar,
     isAdmin,
-    submissionRequests
+    submissionRequests,
+    approvedCommunityMissions
   } = useGame();
 
-  const pendingAdminCount = submissionRequests.filter((r) => r.status === "pending").length;
+  const pendingAdminCount = submissionRequests.filter(
+    (r) => r.status === "pending" || r.status === "assigned"
+  ).length;
 
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -127,8 +130,33 @@ export default function ExploraPage() {
     );
   }
 
+  type CatalogPlantItem = Plant & {
+    discoveredBy?: string;
+    discoveredByInstitution?: string;
+  };
+
+  const communityCatalogPlants: CatalogPlantItem[] = approvedCommunityMissions.map((m) => ({
+    id: m.id,
+    name: m.name,
+    scientificName: m.scientificName,
+    category: m.category,
+    description: m.description,
+    uses: m.description,
+    locationHuancayo: m.location,
+    imageUrl: m.imageUrl,
+    rarity: "nativa",
+    pointsReward: m.points || 35,
+    discoveredBy: m.discoveredBy,
+    discoveredByInstitution: m.discoveredByInstitution,
+  }));
+
+  const allCatalogPlants: CatalogPlantItem[] = [
+    ...communityCatalogPlants,
+    ...NATIVE_PLANTS,
+  ];
+
   // Filter plants for the lower table
-  const filteredPlants = NATIVE_PLANTS.filter((plant) => {
+  const filteredPlants = allCatalogPlants.filter((plant) => {
     const matchesSearch =
       plant.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (plant.scientificName || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -383,8 +411,8 @@ export default function ExploraPage() {
                       id: "admin",
                       label:
                         pendingAdminCount > 0
-                          ? `Panel Admin (${pendingAdminCount})`
-                          : "Panel Admin",
+                          ? `Vista Admin (${pendingAdminCount})`
+                          : "Vista Admin",
                     },
                   ]
                 : []),
@@ -1027,6 +1055,13 @@ export default function ExploraPage() {
             <p className="text-xs text-slate-600 leading-relaxed mb-4">
               {selectedPlant.description}
             </p>
+
+            {(selectedPlant as CatalogPlantItem).discoveredBy && (
+              <div className="mb-4 px-3.5 py-2.5 rounded-2xl bg-[#F8F2DC]/80 border border-amber-300/80 text-xs font-black text-[#78350F]">
+                🏅 Descubierto por: {(selectedPlant as CatalogPlantItem).discoveredBy} ·{" "}
+                {(selectedPlant as CatalogPlantItem).discoveredByInstitution || "Comunidad BioWanka"}
+              </div>
+            )}
 
             <div className="bg-[#F4F6F9] p-3.5 rounded-2xl mb-5">
               <div className="flex items-center gap-2 mb-1">

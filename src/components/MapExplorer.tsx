@@ -76,6 +76,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
   const [userCreatedPins, setUserCreatedPins] = useState<PlantMarkerData[]>([]);
   const [tempPinCoord, setTempPinCoord] = useState<{ lat: number; lng: number } | null>(null);
   const [newPinName, setNewPinName] = useState("");
+  const [zoneReference, setZoneReference] = useState("");
   const [newPinDesc, setNewPinDesc] = useState("");
   const [requestType, setRequestType] = useState<"new_plant" | "urgent_watering" | "care_task">("new_plant");
   const [newPinPhoto, setNewPinPhoto] = useState<string>("");
@@ -203,7 +204,38 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
             : {}),
         };
       });
-      const allData = [...baseMarkers, ...approvedCommunityMissions, ...userCreatedPins];
+      const pendingPins: PlantMarkerData[] = submissionRequests
+        .filter((r) => r.status === "pending" || r.status === "assigned")
+        .map((r) => ({
+          id: `pending-${r.id}`,
+          name: r.name,
+          scientificName: r.scientificName || "Por confirmar en curaduría",
+          category:
+            r.status === "assigned"
+              ? "Inspección asignada"
+              : "⏳ Pendiente de verificación oficial",
+          missionCategory: r.missionCategory,
+          description: r.traditionalUses
+            ? `${r.description} Usos: ${r.traditionalUses}`
+            : r.description,
+          location: r.zoneReference || r.location,
+          lat: r.lat,
+          lng: r.lng,
+          type: "plant",
+          points: 0,
+          imageUrl: r.photoUrl || "/assets/cantuta-mission.jpg",
+          curationStatus: r.status,
+          discoveredBy: r.discoveredBy || r.submittedByName,
+          discoveredByInstitution: r.discoveredByInstitution,
+          assignedInspector: r.assignedInspector,
+        }));
+
+      const allData = [
+        ...baseMarkers,
+        ...approvedCommunityMissions,
+        ...pendingPins,
+        ...userCreatedPins,
+      ];
 
       // Draw real-time GPS accuracy halo around player if liveGps is active
       if (liveGps) {
@@ -238,10 +270,13 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
             </div>
           `;
         } else {
-          // Category-differentiated pins (Riego = orange drop, Exploracion = emerald leaf, Mapeo = purple sprout, Seguimiento = blue ruler)
+          // Category-differentiated & curation-status pins
           let pinColor = "#16A34A";
           let pinEmoji = "🌿";
-          if (item.missionCategory === "riego") {
+          if (item.curationStatus === "pending" || item.curationStatus === "assigned") {
+            pinColor = "#F59E0B";
+            pinEmoji = item.curationStatus === "assigned" ? "🔍" : "⏳";
+          } else if (item.missionCategory === "riego") {
             pinColor = isVisited ? "#15803D" : "#F59E0B";
             pinEmoji = isVisited ? "✓" : "💧";
           } else if (item.missionCategory === "mapeo") {
@@ -289,7 +324,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
         markersGroup.addLayer(marker);
       });
     },
-    [isObjectiveCompleted, userCreatedPins, approvedCommunityMissions, liveGps, avatarPos, activeCategory, onLiveGpsChange, currentUser]
+    [isObjectiveCompleted, userCreatedPins, approvedCommunityMissions, submissionRequests, liveGps, avatarPos, activeCategory, onLiveGpsChange, currentUser]
   );
 
   useEffect(() => {
@@ -437,10 +472,14 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
       name: newPinName.trim(),
       scientificName: "Especie reportada por la comunidad",
       description: newPinDesc.trim() || defaultDesc,
-      location: locationLabel,
+      zoneReference: zoneReference.trim() || "Valle del Mantaro, Huancayo",
+      traditionalUses: newPinDesc.trim() || undefined,
+      location: zoneReference.trim()
+        ? `${zoneReference.trim()} (${tempPinCoord.lat.toFixed(4)}, ${tempPinCoord.lng.toFixed(4)})`
+        : locationLabel,
       lat: tempPinCoord.lat,
       lng: tempPinCoord.lng,
-      points: requestType === "urgent_watering" ? 30 : 25,
+      points: 40,
       photoUrl: newPinPhoto || "/assets/cantuta-mission.jpg",
     });
 
@@ -468,11 +507,14 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
 
     setTempPinCoord(null);
     setNewPinName("");
+    setZoneReference("");
     setNewPinDesc("");
     setNewPinPhoto("");
     setRequestType("new_plant");
-    setRequestToast("Solicitud enviada al Panel Admin para aprobación");
-    setTimeout(() => setRequestToast(null), 4000);
+    setRequestToast(
+      "¡Reporte enviado! (+40 EcoPuntos) Un miembro de nuestro equipo verificará tu hallazgo en campo para hacerlo oficial."
+    );
+    setTimeout(() => setRequestToast(null), 5000);
   };
 
   return (
@@ -740,11 +782,24 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
 
             <div>
               <label className="text-[11px] font-bold text-[#202B1D] block mb-1">
-                Detalle / Observación
+                Zona / Referencia
               </label>
               <input
                 type="text"
-                placeholder="Ej: Ubicado cerca al sendero principal..."
+                placeholder="Ej: Cerrito de la Libertad, Torre Torre..."
+                value={zoneReference}
+                onChange={(e) => setZoneReference(e.target.value)}
+                className="w-full text-xs px-3 py-2 rounded-xl border border-[#E4E3D5] bg-[#FAF9F3] focus:outline-none focus:ring-2 focus:ring-[#3E7E36]"
+              />
+            </div>
+
+            <div>
+              <label className="text-[11px] font-bold text-[#202B1D] block mb-1">
+                Notas / Usos tradicionales
+              </label>
+              <input
+                type="text"
+                placeholder="Ej: Uso medicinal en infusión, cerca al sendero..."
                 value={newPinDesc}
                 onChange={(e) => setNewPinDesc(e.target.value)}
                 className="w-full text-xs px-3 py-2 rounded-xl border border-[#E4E3D5] bg-[#FAF9F3] focus:outline-none focus:ring-2 focus:ring-[#3E7E36]"
@@ -788,7 +843,7 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
               disabled={!newPinName.trim()}
               className="px-4 py-2 text-xs font-black font-heading text-white bg-[#3E7E36] hover:bg-[#2E6228] disabled:opacity-50 rounded-xl shadow-xs active:scale-95 transition-transform cursor-pointer"
             >
-              Enviar Solicitud
+              Enviar Reporte (+40 pts)
             </button>
           </div>
         </div>
@@ -848,22 +903,28 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
                     </div>
                     <span
                       className={`shrink-0 text-[10px] font-black px-2.5 py-1 rounded-full flex items-center gap-1 ${
-                        req.status === "approved"
+                        req.status === "official"
                           ? "bg-emerald-100 text-emerald-800"
+                          : req.status === "assigned"
+                          ? "bg-sky-100 text-sky-800"
                           : req.status === "rejected"
                           ? "bg-rose-100 text-rose-700"
                           : "bg-amber-100 text-amber-800"
                       }`}
                     >
-                      {req.status === "approved" && <CheckCircle2 className="w-3 h-3" />}
+                      {req.status === "official" && <CheckCircle2 className="w-3 h-3" />}
                       {req.status === "rejected" && <XCircle className="w-3 h-3" />}
-                      {req.status === "pending" && <Clock className="w-3 h-3" />}
+                      {(req.status === "pending" || req.status === "assigned") && (
+                        <Clock className="w-3 h-3" />
+                      )}
                       <span>
-                        {req.status === "approved"
-                          ? "Aprobada"
+                        {req.status === "official"
+                          ? "Oficial (+150 pts)"
+                          : req.status === "assigned"
+                          ? "Inspección asignada"
                           : req.status === "rejected"
-                          ? "Rechazada"
-                          : "Pendiente"}
+                          ? "Observada"
+                          : "En revisión"}
                       </span>
                     </span>
                   </div>
@@ -910,6 +971,24 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
           <p className="text-xs text-[#5C6856] leading-relaxed my-2">
             {selectedMarker.description}
           </p>
+
+          {(selectedMarker.curationStatus === "pending" ||
+            selectedMarker.curationStatus === "assigned") && (
+            <div className="mb-2.5 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-extrabold text-amber-900 flex items-center justify-between gap-2">
+              <span>
+                {selectedMarker.curationStatus === "assigned"
+                  ? `🔍 Inspección asignada (${selectedMarker.assignedInspector || "Equipo BioWanka"})`
+                  : "⏳ Pendiente de verificación oficial"}
+              </span>
+            </div>
+          )}
+
+          {selectedMarker.discoveredBy && (
+            <div className="mb-2.5 px-3 py-2 rounded-xl bg-[#F8F2DC]/80 border border-amber-300/80 text-[11px] font-black text-[#78350F]">
+              🏅 Descubierto por: {selectedMarker.discoveredBy} ·{" "}
+              {selectedMarker.discoveredByInstitution || "Comunidad BioWanka"}
+            </div>
+          )}
 
           <div className="bg-[#FAF9F3] p-2.5 rounded-2xl border border-[#E4E3D5] mb-3 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">

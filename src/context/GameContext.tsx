@@ -21,6 +21,8 @@ export interface PlantSubmissionRequest {
   name: string;
   scientificName: string;
   description: string;
+  zoneReference?: string;
+  traditionalUses?: string;
   location: string;
   lat: number;
   lng: number;
@@ -28,9 +30,42 @@ export interface PlantSubmissionRequest {
   photoUrl: string;
   submittedByName: string;
   submittedByEmail: string;
+  discoveredBy: string;
+  discoveredByInstitution: string;
   createdAt: string;
-  status: "pending" | "approved" | "rejected";
+  status: "pending" | "assigned" | "official" | "rejected";
+  assignedInspector?: string;
+  assignedAt?: string;
+  botanicalFamily?: string;
+  assignedQrCode?: string;
+  rejectionReason?: string;
 }
+
+const INITIAL_SUBMISSION_REQUESTS: PlantSubmissionRequest[] = [
+  {
+    id: "req-demo-taya-01",
+    requestType: "new_plant",
+    missionCategory: "mapeo",
+    name: "Taya / Tara Andina",
+    scientificName: "Caesalpinia spinosa (por confirmar)",
+    description:
+      "Árbol nativo joven con vainas rojizas encontrado cerca al mirador del Cerrito de la Libertad.",
+    zoneReference: "Cerrito de la Libertad · Mirador Norte",
+    traditionalUses:
+      "Uso medicinal tradicional para gárgaras y tinte natural de fibra andina.",
+    location: "Cerrito de la Libertad · Mirador Norte (-12.0632, -75.1988)",
+    lat: -12.0632,
+    lng: -75.1988,
+    points: 40,
+    photoUrl: "/assets/quinual.jpg",
+    submittedByName: "Lucía Paredes",
+    submittedByEmail: "lucia.paredes@uncp.edu.pe",
+    discoveredBy: "Lucía Paredes",
+    discoveredByInstitution: "UNCP · Huancayo",
+    createdAt: "2026-12-07T07:15:00.000Z",
+    status: "pending",
+  },
+];
 
 export const DEFAULT_CREDENTIALS = {
   email: "geraldine@biowanka.edu.pe",
@@ -112,9 +147,21 @@ interface GameContextType {
   submitPlantRequest: (
     req: Omit<
       PlantSubmissionRequest,
-      "id" | "submittedByName" | "submittedByEmail" | "createdAt" | "status"
+      | "id"
+      | "submittedByName"
+      | "submittedByEmail"
+      | "discoveredBy"
+      | "discoveredByInstitution"
+      | "createdAt"
+      | "status"
     >
   ) => PlantSubmissionRequest;
+  assignFieldVerification: (requestId: string, inspectorName: string) => void;
+  approveOfficialPlant: (
+    requestId: string,
+    curation: { scientificName: string; botanicalFamily: string; qrCode: string }
+  ) => void;
+  rejectPlantRequest: (requestId: string, reason: string) => void;
   reviewPlantRequest: (requestId: string, decision: "approved" | "rejected") => void;
 }
 
@@ -125,6 +172,20 @@ interface StoredAccountEntry {
 }
 
 const ACCOUNTS_STORAGE_KEY = "biowanka_accounts";
+const POINTS_RESET_MIGRATION_KEY = "biowanka_points_reset_v1";
+
+function normalizeNonAdminAvatar(account: UserAccount): UserAccount {
+  const isDefaultAdmin =
+    account.email?.toLowerCase() === DEFAULT_CREDENTIALS.email.toLowerCase() ||
+    account.role === "admin";
+  if (
+    !isDefaultAdmin &&
+    (!account.avatarUrl || account.avatarUrl === "/assets/avatar-geraldine.png")
+  ) {
+    return { ...account, avatarUrl: DEFAULT_AVATAR_URL };
+  }
+  return account;
+}
 
 function loadStoredAccounts(): Record<string, StoredAccountEntry> {
   const seed: Record<string, StoredAccountEntry> = {
@@ -137,9 +198,35 @@ function loadStoredAccounts(): Record<string, StoredAccountEntry> {
   if (typeof window === "undefined") return seed;
   try {
     const raw = localStorage.getItem(ACCOUNTS_STORAGE_KEY);
+    const needsGlobalReset =
+      localStorage.getItem(POINTS_RESET_MIGRATION_KEY) !== "done";
+
     if (raw) {
       const parsed = JSON.parse(raw) as Record<string, StoredAccountEntry>;
-      return { ...seed, ...parsed };
+      const merged = { ...seed, ...parsed };
+      let changed = false;
+      Object.keys(merged).forEach((key) => {
+        const normalized = normalizeNonAdminAvatar(merged[key].account);
+        if (normalized !== merged[key].account) {
+          merged[key] = { ...merged[key], account: normalized };
+          changed = true;
+        }
+        if (needsGlobalReset) {
+          merged[key] = { ...merged[key], stats: INITIAL_STATS };
+          changed = true;
+        }
+      });
+      if (needsGlobalReset) {
+        localStorage.removeItem("biowanka_stats");
+        localStorage.setItem(POINTS_RESET_MIGRATION_KEY, "done");
+      }
+      if (changed) {
+        localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(merged));
+      }
+      return merged;
+    } else if (needsGlobalReset) {
+      localStorage.removeItem("biowanka_stats");
+      localStorage.setItem(POINTS_RESET_MIGRATION_KEY, "done");
     }
   } catch {
     // fallback to seed
@@ -183,7 +270,12 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const savedUser = localStorage.getItem("biowanka_user");
       if (savedUser) {
         try {
-          return JSON.parse(savedUser);
+          const parsedUser = JSON.parse(savedUser) as UserAccount;
+          const normalizedUser = normalizeNonAdminAvatar(parsedUser);
+          if (normalizedUser !== parsedUser) {
+            localStorage.setItem("biowanka_user", JSON.stringify(normalizedUser));
+          }
+          return normalizedUser;
         } catch {
           // ignore
         }
@@ -195,6 +287,9 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Game Stats
   const [stats, setStats] = useState<UserStats>(() => {
     if (typeof window !== "undefined") {
+      if (localStorage.getItem(POINTS_RESET_MIGRATION_KEY) !== "done") {
+        return INITIAL_STATS;
+      }
       try {
         const saved = localStorage.getItem("biowanka_stats");
         if (saved) {
@@ -443,12 +538,15 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (typeof window !== "undefined") {
       try {
         const raw = localStorage.getItem("biowanka_requests");
-        if (raw) return JSON.parse(raw) as PlantSubmissionRequest[];
+        if (raw) {
+          const parsed = JSON.parse(raw) as PlantSubmissionRequest[];
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
       } catch {
         // ignore
       }
     }
-    return [];
+    return INITIAL_SUBMISSION_REQUESTS;
   });
 
   const [approvedCommunityMissions, setApprovedCommunityMissions] = useState<PlantMarkerData[]>(() => {
@@ -482,94 +580,232 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [approvedCommunityMissions]);
 
+  const awardBonusPoints = (targetEmail: string | undefined, bonusPoints: number) => {
+    const cleanTarget = targetEmail?.toLowerCase();
+    const isCurrentLoggedUser =
+      cleanTarget && currentUser?.email?.toLowerCase() === cleanTarget;
+
+    if (isCurrentLoggedUser || !cleanTarget) {
+      setStats((prev) => {
+        const nextPoints = prev.points + bonusPoints;
+        const { level, name } = calculateLevel(nextPoints);
+        return {
+          ...prev,
+          points: nextPoints,
+          level,
+          levelName: name,
+        };
+      });
+    }
+
+    if (typeof window !== "undefined" && cleanTarget) {
+      const accounts = loadStoredAccounts();
+      if (accounts[cleanTarget]) {
+        const existingStats = accounts[cleanTarget].stats || INITIAL_STATS;
+        const nextPoints = existingStats.points + bonusPoints;
+        const { level, name } = calculateLevel(nextPoints);
+        accounts[cleanTarget] = {
+          ...accounts[cleanTarget],
+          stats: {
+            ...existingStats,
+            points: nextPoints,
+            level,
+            levelName: name,
+          },
+        };
+        saveStoredAccounts(accounts);
+        setAccountsVersion((v) => v + 1);
+      }
+    }
+  };
+
   const submitPlantRequest = (
     req: Omit<
       PlantSubmissionRequest,
-      "id" | "submittedByName" | "submittedByEmail" | "createdAt" | "status"
+      | "id"
+      | "submittedByName"
+      | "submittedByEmail"
+      | "discoveredBy"
+      | "discoveredByInstitution"
+      | "createdAt"
+      | "status"
     >
   ): PlantSubmissionRequest => {
+    const discovererName = currentUser?.name || "Explorador BioWanka";
+    const discovererInstitution =
+      currentUser?.school || "Comunidad BioWanka · Huancayo";
+
     const newReq: PlantSubmissionRequest = {
       ...req,
       id: `req-${Date.now()}`,
-      submittedByName: currentUser?.name || "Explorador BioWanka",
+      submittedByName: discovererName,
       submittedByEmail: currentUser?.email || "anonimo@biowanka.edu.pe",
+      discoveredBy: discovererName,
+      discoveredByInstitution: discovererInstitution,
       createdAt: new Date().toISOString(),
       status: "pending",
     };
     setSubmissionRequests((prev) => [newReq, ...prev]);
+
+    // Grant +40 initial EcoPuntos for submitting a field mapping report
+    awardBonusPoints(currentUser?.email, 40);
+
+    confetti({
+      particleCount: 45,
+      spread: 60,
+      origin: { y: 0.65 },
+      colors: ["#F59E0B", "#34D399", "#1D5B34"],
+    });
+
     return newReq;
+  };
+
+  const assignFieldVerification = (requestId: string, inspectorName: string) => {
+    const cleanInspector = inspectorName.trim() || "Equipo Botánico BioWanka";
+    setSubmissionRequests((prev) =>
+      prev.map((r) =>
+        r.id === requestId
+          ? {
+              ...r,
+              status: "assigned",
+              assignedInspector: cleanInspector,
+              assignedAt: new Date().toISOString(),
+            }
+          : r
+      )
+    );
+  };
+
+  const approveOfficialPlant = (
+    requestId: string,
+    curation: { scientificName: string; botanicalFamily: string; qrCode: string }
+  ) => {
+    const target = submissionRequests.find((r) => r.id === requestId);
+    if (!target) return;
+
+    const finalScientific =
+      curation.scientificName.trim() || target.scientificName || "Especie Nativa Verificada";
+    const finalFamily = curation.botanicalFamily.trim() || "Flora Altoandina";
+    const finalQr = curation.qrCode.trim().toUpperCase() || "BIOWANKA";
+
+    setSubmissionRequests((prev) =>
+      prev.map((r) =>
+        r.id === requestId
+          ? {
+              ...r,
+              status: "official",
+              scientificName: finalScientific,
+              botanicalFamily: finalFamily,
+              assignedQrCode: finalQr,
+            }
+          : r
+      )
+    );
+
+    const badgeLabel =
+      target.requestType === "urgent_watering"
+        ? "⚠️ Riego reportado por comunidad"
+        : target.requestType === "care_task"
+        ? "📏 Tarea de cuidado oficial"
+        : "🏅 Ejemplar Oficial Verificado";
+    const badgeTone =
+      target.requestType === "urgent_watering"
+        ? "orange"
+        : target.requestType === "care_task"
+        ? "blue"
+        : "emerald";
+
+    const publishedCategory: MissionCategory =
+      target.requestType === "urgent_watering"
+        ? "riego"
+        : target.requestType === "care_task"
+        ? "seguimiento"
+        : "exploracion";
+
+    const newMission: PlantMarkerData = {
+      id: `mission-${target.id}`,
+      name: target.name,
+      scientificName: finalScientific,
+      category:
+        target.requestType === "urgent_watering"
+          ? "Alerta de Riego"
+          : target.requestType === "care_task"
+          ? "Tarea de Cuidado"
+          : `Ejemplar Oficial · ${finalFamily}`,
+      missionCategory: publishedCategory,
+      description: target.traditionalUses
+        ? `${target.description} Usos: ${target.traditionalUses}`
+        : target.description,
+      location: target.zoneReference || target.location,
+      lat: target.lat,
+      lng: target.lng,
+      type: "plant",
+      points: 35,
+      imageUrl: target.photoUrl || "/assets/cantuta-mission.jpg",
+      expectedCode: finalQr,
+      curationStatus: "official",
+      discoveredBy: target.discoveredBy || target.submittedByName,
+      discoveredByInstitution:
+        target.discoveredByInstitution || "Comunidad BioWanka",
+      botanicalFamily: finalFamily,
+      urgentBadge: {
+        label: badgeLabel,
+        tone: badgeTone,
+      },
+      question: {
+        q: `¿En qué zona de Huancayo fue registrado este ejemplar oficial de ${target.name}?`,
+        options: [
+          target.zoneReference || target.location || "Valle del Mantaro, Huancayo",
+          "Desierto costero",
+          "Alta mar",
+        ],
+        correct: 0,
+      },
+    };
+
+    setApprovedCommunityMissions((prev) => {
+      if (prev.some((m) => m.id === newMission.id)) return prev;
+      return [newMission, ...prev];
+    });
+
+    // Award +150 EcoPuntos bonus to the discoverer
+    awardBonusPoints(target.submittedByEmail, 150);
+
+    confetti({
+      particleCount: 65,
+      spread: 75,
+      origin: { y: 0.6 },
+      colors: ["#34D399", "#1D5B34", "#FBBF24"],
+    });
+  };
+
+  const rejectPlantRequest = (requestId: string, reason: string) => {
+    setSubmissionRequests((prev) =>
+      prev.map((r) =>
+        r.id === requestId
+          ? {
+              ...r,
+              status: "rejected",
+              rejectionReason: reason.trim() || "Registro duplicado o especie no nativa.",
+            }
+          : r
+      )
+    );
   };
 
   const reviewPlantRequest = (
     requestId: string,
     decision: "approved" | "rejected"
   ) => {
-    setSubmissionRequests((prev) =>
-      prev.map((r) => (r.id === requestId ? { ...r, status: decision } : r))
-    );
-
     if (decision === "approved") {
       const target = submissionRequests.find((r) => r.id === requestId);
-      if (target) {
-        const badgeLabel =
-          target.requestType === "urgent_watering"
-            ? "⚠️ Riego reportado por comunidad"
-            : target.requestType === "care_task"
-            ? "📏 Tarea de cuidado aprobada"
-            : "✨ Nueva especie comunitaria";
-        const badgeTone =
-          target.requestType === "urgent_watering"
-            ? "orange"
-            : target.requestType === "care_task"
-            ? "blue"
-            : "emerald";
-
-        const newMission: PlantMarkerData = {
-          id: `mission-${target.id}`,
-          name: target.name,
-          scientificName: target.scientificName || "Aporte de Ciencia Ciudadana",
-          category:
-            target.requestType === "urgent_watering"
-              ? "Alerta de Riego"
-              : target.requestType === "care_task"
-              ? "Tarea de Cuidado"
-              : "Planta Comunitaria",
-          missionCategory: target.missionCategory,
-          description: target.description,
-          location: target.location,
-          lat: target.lat,
-          lng: target.lng,
-          type: "plant",
-          points: target.points || 30,
-          imageUrl: target.photoUrl || "/assets/cantuta-mission.jpg",
-          expectedCode: "BIOWANKA",
-          urgentBadge: {
-            label: badgeLabel,
-            tone: badgeTone,
-          },
-          question: {
-            q: `¿Dónde fue reportado este ejemplar de ${target.name}?`,
-            options: [
-              target.location || "Valle del Mantaro, Huancayo",
-              "Desierto costero",
-              "Alta mar",
-            ],
-            correct: 0,
-          },
-        };
-
-        setApprovedCommunityMissions((prev) => {
-          if (prev.some((m) => m.id === newMission.id)) return prev;
-          return [newMission, ...prev];
-        });
-
-        confetti({
-          particleCount: 55,
-          spread: 70,
-          origin: { y: 0.6 },
-          colors: ["#34D399", "#1D5B34", "#FBBF24"],
-        });
-      }
+      approveOfficialPlant(requestId, {
+        scientificName: target?.scientificName || "Especie Nativa Verificada",
+        botanicalFamily: "Flora Andina",
+        qrCode: "BIOWANKA",
+      });
+    } else {
+      rejectPlantRequest(requestId, "Observado por curaduría botánica.");
     }
   };
 
@@ -591,6 +827,9 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         submissionRequests,
         approvedCommunityMissions,
         submitPlantRequest,
+        assignFieldVerification,
+        approveOfficialPlant,
+        rejectPlantRequest,
         reviewPlantRequest,
       }}
     >

@@ -35,7 +35,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const pathname = usePathname();
   const router = useRouter();
   const { logout, isAdmin, submissionRequests } = useGame();
-  const pendingCount = submissionRequests.filter((r) => r.status === "pending").length;
+  const pendingCount = submissionRequests.filter(
+    (r) => r.status === "pending" || r.status === "assigned"
+  ).length;
 
   // Allows both hover expansion and manual pin/toggle
   const [isHovered, setIsHovered] = useState(false);
@@ -84,7 +86,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       ? [
           {
             id: "admin",
-            label: pendingCount > 0 ? `Panel Admin (${pendingCount})` : "Panel Admin",
+            label: pendingCount > 0 ? `Vista Admin (${pendingCount})` : "Vista Admin",
             icon: ShieldCheck,
             isExternal: false,
           },
