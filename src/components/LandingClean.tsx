@@ -27,6 +27,7 @@ import { useGame } from "@/context/GameContext";
 import { CommunitySection } from "@/components/CommunitySection";
 import { GamesSection } from "@/components/GamesSection";
 import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
+import { RevealSection } from "@/components/ui/RevealSection";
 
 interface FeatureCard {
   id: string;
@@ -685,7 +686,7 @@ export const LandingClean: React.FC = () => {
             <img
               src={isDark ? "/assets/hero-mantaro-flora.jpg" : "/assets/hero-mantaro-flora-light.jpg"}
               alt="Flora nativa del Valle del Mantaro"
-              className="absolute inset-0 w-full h-full object-cover object-bottom pointer-events-none select-none opacity-95"
+              className="absolute inset-0 w-full h-full object-cover object-bottom pointer-events-none select-none opacity-95 animate-bio-zoom-slow"
             />
             {isDark ? (
               <>
@@ -702,7 +703,7 @@ export const LandingClean: React.FC = () => {
             {/* Center Editorial Headline + Glowing Pill */}
             <div className="relative z-10 max-w-4xl mx-auto px-4 pt-16 sm:pt-24 pb-8 text-center flex flex-col items-center my-auto">
               <h1
-                className={`text-4xl sm:text-6xl md:text-[4.25rem] font-semibold tracking-tight leading-[1.08] mb-4 ${
+                className={`text-4xl sm:text-6xl md:text-[4.25rem] font-semibold tracking-tight leading-[1.08] mb-4 animate-bio-fade-up ${
                   isDark ? "text-white" : "text-[#18181A]"
                 }`}
               >
@@ -713,7 +714,8 @@ export const LandingClean: React.FC = () => {
 
               {/* Glowing Pill Container ("thinkers" style) */}
               <div
-                className={`inline-flex items-center justify-center rounded-full px-5 sm:px-12 py-2 sm:py-3 border backdrop-blur-md transition-all max-w-full ${
+                style={{ animationDelay: "120ms" }}
+                className={`inline-flex items-center justify-center rounded-full px-5 sm:px-12 py-2 sm:py-3 border backdrop-blur-md transition-all max-w-full animate-bio-fade-up animate-bio-float-slow ${
                   isDark
                     ? "border-white/25 bg-white/[0.04] shadow-[0_0_50px_rgba(255,255,255,0.12),inset_0_-1px_12px_rgba(255,255,255,0.18)]"
                     : "border-[#1D5B34]/25 bg-white/80 shadow-[0_12px_40px_rgba(29,91,52,0.12)]"
@@ -729,7 +731,8 @@ export const LandingClean: React.FC = () => {
               </div>
 
               <p
-                className={`text-xs sm:text-sm max-w-md mt-5 leading-relaxed ${
+                style={{ animationDelay: "220ms" }}
+                className={`text-xs sm:text-sm max-w-md mt-5 leading-relaxed animate-bio-fade-up ${
                   isDark ? "text-zinc-300/90" : "text-slate-600"
                 }`}
               >
@@ -738,20 +741,23 @@ export const LandingClean: React.FC = () => {
             </div>
 
             {/* Bottom Luminous Frosted CTA Pill over the Meadow */}
-            <div className="relative z-10 w-full max-w-6xl mx-auto px-5 pb-12 pt-16 sm:pt-24 flex flex-col items-center">
+            <div
+              style={{ animationDelay: "320ms" }}
+              className="relative z-10 w-full max-w-6xl mx-auto px-5 pb-12 pt-16 sm:pt-24 flex flex-col items-center animate-bio-fade-up"
+            >
               <div className="relative group mb-3">
                 {/* Soft Iridescent / Emerald Aura behind button */}
-                <div className="pointer-events-none absolute -inset-2 rounded-full bg-gradient-to-r from-emerald-400/40 via-sky-300/40 to-purple-400/40 blur-xl opacity-80 group-hover:opacity-100 transition-opacity" />
+                <div className="pointer-events-none absolute -inset-2 rounded-full bg-gradient-to-r from-emerald-400/40 via-sky-300/40 to-purple-400/40 blur-xl opacity-80 group-hover:opacity-100 transition-opacity animate-bio-pulse-glow" />
                 <Link
                   href="/explora"
-                  className={`relative inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full text-xs sm:text-sm font-bold tracking-tight backdrop-blur-xl transition-all active:scale-95 shadow-2xl ${
+                  className={`relative inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full text-xs sm:text-sm font-bold tracking-tight backdrop-blur-xl transition-all group-hover:scale-[1.03] active:scale-95 shadow-2xl ${
                     isDark
                       ? "bg-white/85 hover:bg-white text-[#09090B] border border-white"
                       : "bg-[#18181A] hover:bg-zinc-800 text-white border border-[#18181A]"
                   }`}
                 >
                   <span>Explorar la flora ahora</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
               </div>
 
@@ -776,7 +782,7 @@ export const LandingClean: React.FC = () => {
               isDark ? "bg-[#0D0D10] border-white/10" : "bg-[#FAFAFA] border-slate-100"
             }`}
           >
-            <div className="max-w-6xl mx-auto">
+            <RevealSection className="max-w-6xl mx-auto">
               <div className="max-w-2xl mx-auto text-center mb-12 sm:mb-14">
                 <span
                   className={`text-[11px] font-bold uppercase tracking-widest px-3.5 py-1.5 rounded-full ${
@@ -857,7 +863,7 @@ export const LandingClean: React.FC = () => {
                   );
                 })}
               </div>
-            </div>
+            </RevealSection>
           </section>
 
           {/* ============================================================ */}
@@ -1015,7 +1021,7 @@ export const LandingClean: React.FC = () => {
               isDark ? "bg-[#0D0D10] border-white/10" : "bg-[#FAFAFA] border-slate-100"
             }`}
           >
-            <div className="max-w-6xl mx-auto">
+            <RevealSection className="max-w-6xl mx-auto">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
                 <div>
                   <span
@@ -1179,7 +1185,7 @@ export const LandingClean: React.FC = () => {
                   );
                 })}
               </div>
-            </div>
+            </RevealSection>
           </section>
 
           {/* ============================================================ */}
@@ -1191,7 +1197,7 @@ export const LandingClean: React.FC = () => {
               isDark ? "bg-[#09090B] text-white" : "bg-[#FAF9F5] text-[#18181A]"
             }`}
           >
-            <div className="max-w-6xl mx-auto flex flex-col items-center text-center">
+            <RevealSection className="max-w-6xl mx-auto flex flex-col items-center text-center">
               
               {/* Top Heading */}
               <span className="text-xs font-bold uppercase tracking-widest text-emerald-500 mb-2">
@@ -1347,7 +1353,7 @@ export const LandingClean: React.FC = () => {
                 <ArrowRight className="w-4 h-4" />
               </button>
 
-            </div>
+            </RevealSection>
           </section>
 
           {/* ============================================================ */}
@@ -1546,7 +1552,7 @@ export const LandingClean: React.FC = () => {
           {/* 6. CTA FINAL DE ALTO IMPACTO (GRAN FINAL TRANSFORMACCIÓN)    */}
           {/* ============================================================ */}
           <section id="resultados" className="w-full px-4 sm:px-8 pt-12 pb-16">
-            <div
+            <RevealSection
               className={`max-w-6xl mx-auto relative rounded-[2.5rem] border overflow-hidden p-8 sm:p-14 lg:p-16 text-center flex flex-col items-center ${
                 isDark
                   ? "bg-gradient-to-b from-emerald-950/55 via-[#0C120E] to-[#09090B] border-emerald-500/25 shadow-[0_0_80px_rgba(16,185,129,0.12)]"
@@ -1631,7 +1637,7 @@ export const LandingClean: React.FC = () => {
                   </span>
                 </div>
               </div>
-            </div>
+            </RevealSection>
           </section>
         </>
       )}

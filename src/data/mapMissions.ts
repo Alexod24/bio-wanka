@@ -221,6 +221,66 @@ export const HUANCAYO_MISSIONS: PlantMarkerData[] = [
       correct: 0,
     },
   },
+  {
+    id: "quishuar-identidad",
+    name: "Quishuar Sagrado",
+    scientificName: "Buddleja coriacea",
+    category: "Árbol Andino",
+    missionCategory: "exploracion",
+    description:
+      "Árbol de madera noble y flores anaranjadas brillantes que atraen colibríes en el Parque de la Identidad Wanka.",
+    location: "Parque de la Identidad Wanka, Huancayo",
+    lat: -12.0695,
+    lng: -75.2115,
+    type: "plant",
+    points: 30,
+    imageUrl: "/assets/quishuar.jpg",
+    plantId: "quishuar",
+    expectedCode: "BIOWANKA",
+    urgentBadge: {
+      label: "✨ Especie nueva para tu jardín",
+      tone: "emerald",
+    },
+    question: {
+      q: "¿Qué fauna nativa poliniza principalmente las flores anaranjadas del Quishuar?",
+      options: [
+        "Colibríes andinos y abejas nativas",
+        "Peces del río Mantaro",
+        "Reptiles marinos",
+      ],
+      correct: 0,
+    },
+  },
+  {
+    id: "colli-shullcas",
+    name: "Colli Andino del Shullcas",
+    scientificName: "Buddleja incana",
+    category: "Árbol Protector",
+    missionCategory: "exploracion",
+    description:
+      "Árbol resistente a heladas y vientos de quebrada que protege los suelos ribereños del río Shullcas.",
+    location: "Ribera del Río Shullcas, Huancayo",
+    lat: -12.0575,
+    lng: -75.2072,
+    type: "plant",
+    points: 25,
+    imageUrl: "/assets/colli.jpg",
+    plantId: "colli",
+    expectedCode: "BIOWANKA",
+    urgentBadge: {
+      label: "✨ Especie nueva para tu jardín",
+      tone: "emerald",
+    },
+    question: {
+      q: "¿Qué función ecológica cumple el Colli en las riberas del río Shullcas?",
+      options: [
+        "Frena la erosión del suelo y resiste heladas andinas",
+        "Consume todo el agua subterránea",
+        "Impide el crecimiento de otras plantas",
+      ],
+      correct: 0,
+    },
+  },
   // --- RIEGO URGENTE (+7 DÍAS) ---
   {
     id: "riego-quinual-torre",

@@ -1520,30 +1520,41 @@ export const GamesSection: React.FC<GamesSectionProps> = ({ variant = "dashboard
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                   
                   {/* 2D GAME 1: TALLER DE SIEMBRA FÍSICA */}
-                  <div className="bg-[#18181A] text-white rounded-[2.2rem] p-6 sm:p-7 flex flex-col justify-between shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-1 relative overflow-hidden">
+                  <div className="group bg-[#18181A] text-white rounded-[2.2rem] flex flex-col justify-between shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-1 relative overflow-hidden">
                     <div>
-                      <div className="flex items-center justify-between gap-2 mb-5">
-                        <div className="w-13 h-13 rounded-2xl bg-[#DFF5E3] text-[#15803D] flex items-center justify-center shadow-sm">
-                          <Shovel className="w-6 h-6 stroke-[2.3]" />
+                      <div className="relative h-38 w-full overflow-hidden">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/assets/game-2d-vector.jpg"
+                          alt="Vista previa Siembra tu Planta en 2D"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#18181A] via-[#18181A]/35 to-transparent" />
+                        <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
+                          <div className="w-11 h-11 rounded-2xl bg-[#DFF5E3] text-[#15803D] flex items-center justify-center shadow-md">
+                            <Shovel className="w-5 h-5 stroke-[2.3]" />
+                          </div>
+                          <span className="bg-[#B9D5FD] text-[#18181A] px-3.5 py-1 rounded-full text-xs font-black font-heading flex items-center gap-1 shadow-md">
+                            <Star className="w-3.5 h-3.5 fill-[#18181A]" />
+                            <span>+35 pts</span>
+                          </span>
                         </div>
-                        <span className="bg-[#B9D5FD] text-[#18181A] px-3.5 py-1 rounded-full text-xs font-black font-heading flex items-center gap-1">
-                          <Star className="w-3.5 h-3.5 fill-[#18181A]" />
-                          <span>+35 pts</span>
-                        </span>
                       </div>
 
-                      <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#A7F3D0]">
-                        Simulador 2D Físico · Mouse / Táctil
-                      </span>
-                      <h4 className="text-xl font-black font-heading text-white mt-1 mb-2">
-                        Siembra tu Planta en 2D
-                      </h4>
-                      <p className="text-xs text-zinc-300 leading-relaxed mb-6">
-                        Usa la pala física para excavar la tierra hasta 35 cm, vierte partículas de compost, planta el Quinual y riégalo con lluvia interactiva en tiempo real.
-                      </p>
+                      <div className="px-6 sm:px-7 pt-3">
+                        <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#A7F3D0]">
+                          Simulador 2D Físico · Mouse / Táctil
+                        </span>
+                        <h4 className="text-xl font-black font-heading text-white mt-1 mb-2">
+                          Siembra tu Planta en 2D
+                        </h4>
+                        <p className="text-xs text-zinc-300 leading-relaxed mb-5">
+                          Usa la pala física para excavar la tierra hasta 35 cm, vierte partículas de compost, planta el Quinual y riégalo con lluvia interactiva en tiempo real.
+                        </p>
+                      </div>
                     </div>
 
-                    <div className="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+                    <div className="px-6 sm:px-7 pb-6 pt-4 border-t border-white/10 flex items-center justify-between gap-3">
                       <span className="text-xs font-bold text-emerald-300">
                         {is2DPlantDone ? "✓ Superado (+35 pts)" : "5 herramientas 2D"}
                       </span>
@@ -1558,30 +1569,41 @@ export const GamesSection: React.FC<GamesSectionProps> = ({ variant = "dashboard
                   </div>
 
                   {/* 2D GAME 2: GUARDIÁN DE LA LLUVIA (ARCADE TECLADO) */}
-                  <div className="bg-[#18181A] text-white rounded-[2.2rem] p-6 sm:p-7 flex flex-col justify-between shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-1 relative overflow-hidden">
+                  <div className="group bg-[#18181A] text-white rounded-[2.2rem] flex flex-col justify-between shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-1 relative overflow-hidden">
                     <div>
-                      <div className="flex items-center justify-between gap-2 mb-5">
-                        <div className="w-13 h-13 rounded-2xl bg-[#EDE8F8] text-[#6D28D9] flex items-center justify-center shadow-sm">
-                          <CloudRain className="w-6 h-6 stroke-[2.3]" />
+                      <div className="relative h-38 w-full overflow-hidden">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/assets/game-2d-preview.jpg"
+                          alt="Vista previa Atrapa la Lluvia Andina"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#18181A] via-[#18181A]/35 to-transparent" />
+                        <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
+                          <div className="w-11 h-11 rounded-2xl bg-[#EDE8F8] text-[#6D28D9] flex items-center justify-center shadow-md">
+                            <CloudRain className="w-5 h-5 stroke-[2.3]" />
+                          </div>
+                          <span className="bg-[#B9D5FD] text-[#18181A] px-3.5 py-1 rounded-full text-xs font-black font-heading flex items-center gap-1 shadow-md">
+                            <Star className="w-3.5 h-3.5 fill-[#18181A]" />
+                            <span>+30 pts</span>
+                          </span>
                         </div>
-                        <span className="bg-[#B9D5FD] text-[#18181A] px-3.5 py-1 rounded-full text-xs font-black font-heading flex items-center gap-1">
-                          <Star className="w-3.5 h-3.5 fill-[#18181A]" />
-                          <span>+30 pts</span>
-                        </span>
                       </div>
 
-                      <span className="text-[10px] font-extrabold uppercase tracking-widest text-purple-300">
-                        Arcade 2D · Teclado (⬅️ ➡️) o Mouse
-                      </span>
-                      <h4 className="text-xl font-black font-heading text-white mt-1 mb-2">
-                        Atrapa la Lluvia Andina
-                      </h4>
-                      <p className="text-xs text-zinc-300 leading-relaxed mb-6">
-                        Muévete de izquierda a derecha por el Valle del Mantaro atrapando gotas de lluvia, semillas y sol mientras esquivas la helada y la basura.
-                      </p>
+                      <div className="px-6 sm:px-7 pt-3">
+                        <span className="text-[10px] font-extrabold uppercase tracking-widest text-purple-300">
+                          Arcade 2D · Teclado (⬅️ ➡️) o Mouse
+                        </span>
+                        <h4 className="text-xl font-black font-heading text-white mt-1 mb-2">
+                          Atrapa la Lluvia Andina
+                        </h4>
+                        <p className="text-xs text-zinc-300 leading-relaxed mb-5">
+                          Muévete de izquierda a derecha por el Valle del Mantaro atrapando gotas de lluvia, semillas y sol mientras esquivas la helada y la basura.
+                        </p>
+                      </div>
                     </div>
 
-                    <div className="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+                    <div className="px-6 sm:px-7 pb-6 pt-4 border-t border-white/10 flex items-center justify-between gap-3">
                       <span className="text-xs font-bold text-purple-300">
                         {is2DCatcherDone ? "✓ Superado (+30 pts)" : "Acción Arcade"}
                       </span>
@@ -1596,30 +1618,41 @@ export const GamesSection: React.FC<GamesSectionProps> = ({ variant = "dashboard
                   </div>
 
                   {/* 2D GAME 3: ESCUDO DEL VALLE (DEFENSA REFLEJOS) */}
-                  <div className="bg-[#18181A] text-white rounded-[2.2rem] p-6 sm:p-7 flex flex-col justify-between shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-1 relative overflow-hidden">
+                  <div className="group bg-[#18181A] text-white rounded-[2.2rem] flex flex-col justify-between shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-1 relative overflow-hidden">
                     <div>
-                      <div className="flex items-center justify-between gap-2 mb-5">
-                        <div className="w-13 h-13 rounded-2xl bg-[#F8F2DC] text-[#B45309] flex items-center justify-center shadow-sm">
-                          <Shield className="w-6 h-6 stroke-[2.3]" />
+                      <div className="relative h-38 w-full overflow-hidden">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/assets/cantuta.jpg"
+                          alt="Vista previa Defensor de la Cantuta"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#18181A] via-[#18181A]/35 to-transparent" />
+                        <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
+                          <div className="w-11 h-11 rounded-2xl bg-[#F8F2DC] text-[#B45309] flex items-center justify-center shadow-md">
+                            <Shield className="w-5 h-5 stroke-[2.3]" />
+                          </div>
+                          <span className="bg-[#B9D5FD] text-[#18181A] px-3.5 py-1 rounded-full text-xs font-black font-heading flex items-center gap-1 shadow-md">
+                            <Star className="w-3.5 h-3.5 fill-[#18181A]" />
+                            <span>+25 pts</span>
+                          </span>
                         </div>
-                        <span className="bg-[#B9D5FD] text-[#18181A] px-3.5 py-1 rounded-full text-xs font-black font-heading flex items-center gap-1">
-                          <Star className="w-3.5 h-3.5 fill-[#18181A]" />
-                          <span>+25 pts</span>
-                        </span>
                       </div>
 
-                      <span className="text-[10px] font-extrabold uppercase tracking-widest text-amber-300">
-                        Defensa 2D · Reflejos Rápidos
-                      </span>
-                      <h4 className="text-xl font-black font-heading text-white mt-1 mb-2">
-                        Defensor de la Cantuta
-                      </h4>
-                      <p className="text-xs text-zinc-300 leading-relaxed mb-6">
-                        Protege el árbol sagrado en el centro del prado neutralizando plagas y bloques de granizo en movimiento durante 25 segundos.
-                      </p>
+                      <div className="px-6 sm:px-7 pt-3">
+                        <span className="text-[10px] font-extrabold uppercase tracking-widest text-amber-300">
+                          Defensa 2D · Reflejos Rápidos
+                        </span>
+                        <h4 className="text-xl font-black font-heading text-white mt-1 mb-2">
+                          Defensor de la Cantuta
+                        </h4>
+                        <p className="text-xs text-zinc-300 leading-relaxed mb-5">
+                          Protege el árbol sagrado en el centro del prado neutralizando plagas y bloques de granizo en movimiento durante 25 segundos.
+                        </p>
+                      </div>
                     </div>
 
-                    <div className="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+                    <div className="px-6 sm:px-7 pb-6 pt-4 border-t border-white/10 flex items-center justify-between gap-3">
                       <span className="text-xs font-bold text-amber-300">
                         {is2DDefenderDone ? "✓ Superado (+25 pts)" : "Reto de 25 seg"}
                       </span>
@@ -1652,30 +1685,41 @@ export const GamesSection: React.FC<GamesSectionProps> = ({ variant = "dashboard
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                   
                   {/* QUEST 1 CARD: MI PRIMERA PLANTA (Mint Green) */}
-                  <div className="bg-[#DFF5E3] rounded-[2.2rem] p-6 sm:p-7 flex flex-col justify-between border border-emerald-200/80 shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
+                  <div className="group bg-[#DFF5E3] rounded-[2.2rem] flex flex-col justify-between border border-emerald-200/80 shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 overflow-hidden">
                     <div>
-                      <div className="flex items-center justify-between gap-2 mb-5">
-                        <div className="w-13 h-13 rounded-2xl bg-white shadow-sm flex items-center justify-center text-[#15803D]">
-                          <Sprout className="w-6 h-6 stroke-[2.3]" />
+                      <div className="relative h-34 w-full overflow-hidden">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/assets/quinual.jpg"
+                          alt="Referencia Quest Plantar por Primera Vez"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#DFF5E3] via-[#DFF5E3]/25 to-transparent" />
+                        <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
+                          <div className="w-11 h-11 rounded-2xl bg-white shadow-md flex items-center justify-center text-[#15803D]">
+                            <Sprout className="w-5 h-5 stroke-[2.3]" />
+                          </div>
+                          <span className="bg-[#18181A] text-white px-3.5 py-1 rounded-full text-xs font-black font-heading flex items-center gap-1 shadow-md">
+                            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                            <span>+30 pts</span>
+                          </span>
                         </div>
-                        <span className="bg-[#18181A] text-white px-3.5 py-1 rounded-full text-xs font-black font-heading flex items-center gap-1">
-                          <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                          <span>+30 pts</span>
-                        </span>
                       </div>
 
-                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#15803D]">
-                        Quest 01 · Guía Paso a Paso
-                      </span>
-                      <h3 className="text-xl font-black font-heading text-[#18181A] mt-1 mb-2">
-                        Quest: Plantar por Primera Vez
-                      </h3>
-                      <p className="text-xs sm:text-sm text-slate-700 leading-relaxed mb-6">
-                        Resuelve a tu propio ritmo las 5 decisiones clave para sembrar un árbol nativo sin errores comunes.
-                      </p>
+                      <div className="px-6 sm:px-7 pt-2">
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#15803D]">
+                          Quest 01 · Guía Paso a Paso
+                        </span>
+                        <h3 className="text-xl font-black font-heading text-[#18181A] mt-1 mb-2">
+                          Quest: Plantar por Primera Vez
+                        </h3>
+                        <p className="text-xs sm:text-sm text-slate-700 leading-relaxed mb-5">
+                          Resuelve a tu propio ritmo las 5 decisiones clave para sembrar un árbol nativo sin errores comunes.
+                        </p>
+                      </div>
                     </div>
 
-                    <div className="pt-4 border-t border-emerald-900/10 flex items-center justify-between gap-3">
+                    <div className="px-6 sm:px-7 pb-6 pt-4 border-t border-emerald-900/10 flex items-center justify-between gap-3">
                       <span className="text-xs font-bold text-emerald-950/70">
                         {isQuest1Completed ? "✓ Completado (+30 pts)" : "5 etapas por clics"}
                       </span>
@@ -1692,30 +1736,41 @@ export const GamesSection: React.FC<GamesSectionProps> = ({ variant = "dashboard
                   </div>
 
                   {/* QUEST 2 CARD: DETECTIVE BOTÁNICO (Soft Lilac) */}
-                  <div className="bg-[#EDE8F8] rounded-[2.2rem] p-6 sm:p-7 flex flex-col justify-between border border-purple-200/80 shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
+                  <div className="group bg-[#EDE8F8] rounded-[2.2rem] flex flex-col justify-between border border-purple-200/80 shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 overflow-hidden">
                     <div>
-                      <div className="flex items-center justify-between gap-2 mb-5">
-                        <div className="w-13 h-13 rounded-2xl bg-white shadow-sm flex items-center justify-center text-[#6D28D9]">
-                          <Leaf className="w-6 h-6 stroke-[2.3]" />
+                      <div className="relative h-34 w-full overflow-hidden">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/assets/muna.jpg"
+                          alt="Referencia Quest Detective Botánico"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#EDE8F8] via-[#EDE8F8]/25 to-transparent" />
+                        <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
+                          <div className="w-11 h-11 rounded-2xl bg-white shadow-md flex items-center justify-center text-[#6D28D9]">
+                            <Leaf className="w-5 h-5 stroke-[2.3]" />
+                          </div>
+                          <span className="bg-[#18181A] text-white px-3.5 py-1 rounded-full text-xs font-black font-heading flex items-center gap-1 shadow-md">
+                            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                            <span>+20 pts</span>
+                          </span>
                         </div>
-                        <span className="bg-[#18181A] text-white px-3.5 py-1 rounded-full text-xs font-black font-heading flex items-center gap-1">
-                          <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                          <span>+20 pts</span>
-                        </span>
                       </div>
 
-                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#6D28D9]">
-                        Quest 02 · Identificación Visual
-                      </span>
-                      <h3 className="text-xl font-black font-heading text-[#18181A] mt-1 mb-2">
-                        Quest: Detective Botánico
-                      </h3>
-                      <p className="text-xs sm:text-sm text-slate-700 leading-relaxed mb-6">
-                        Analiza fotografías reales y pistas ancestrales para identificar la Cantuta, el Quinual, la Muña y el Colli.
-                      </p>
+                      <div className="px-6 sm:px-7 pt-2">
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#6D28D9]">
+                          Quest 02 · Identificación Visual
+                        </span>
+                        <h3 className="text-xl font-black font-heading text-[#18181A] mt-1 mb-2">
+                          Quest: Detective Botánico
+                        </h3>
+                        <p className="text-xs sm:text-sm text-slate-700 leading-relaxed mb-5">
+                          Analiza fotografías reales y pistas ancestrales para identificar la Cantuta, el Quinual, la Muña y el Colli.
+                        </p>
+                      </div>
                     </div>
 
-                    <div className="pt-4 border-t border-purple-900/10 flex items-center justify-between gap-3">
+                    <div className="px-6 sm:px-7 pb-6 pt-4 border-t border-purple-900/10 flex items-center justify-between gap-3">
                       <span className="text-xs font-bold text-purple-950/70">
                         {isQuest2Completed ? "✓ Completado (+20 pts)" : "4 retos visuales"}
                       </span>
@@ -1732,30 +1787,41 @@ export const GamesSection: React.FC<GamesSectionProps> = ({ variant = "dashboard
                   </div>
 
                   {/* QUEST 3 CARD: GUARDIÁN AL RESCATE (Soft Cream Yellow) */}
-                  <div className="bg-[#F8F2DC] rounded-[2.2rem] p-6 sm:p-7 flex flex-col justify-between border border-amber-200/80 shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
+                  <div className="group bg-[#F8F2DC] rounded-[2.2rem] flex flex-col justify-between border border-amber-200/80 shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 overflow-hidden">
                     <div>
-                      <div className="flex items-center justify-between gap-2 mb-5">
-                        <div className="w-13 h-13 rounded-2xl bg-white shadow-sm flex items-center justify-center text-[#B45309]">
-                          <Trophy className="w-6 h-6 stroke-[2.3]" />
+                      <div className="relative h-34 w-full overflow-hidden">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/assets/reto-flora.jpg"
+                          alt="Referencia Quest Guardián al Rescate"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#F8F2DC] via-[#F8F2DC]/25 to-transparent" />
+                        <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
+                          <div className="w-11 h-11 rounded-2xl bg-white shadow-md flex items-center justify-center text-[#B45309]">
+                            <Trophy className="w-5 h-5 stroke-[2.3]" />
+                          </div>
+                          <span className="bg-[#18181A] text-white px-3.5 py-1 rounded-full text-xs font-black font-heading flex items-center gap-1 shadow-md">
+                            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                            <span>+20 pts</span>
+                          </span>
                         </div>
-                        <span className="bg-[#18181A] text-white px-3.5 py-1 rounded-full text-xs font-black font-heading flex items-center gap-1">
-                          <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                          <span>+20 pts</span>
-                        </span>
                       </div>
 
-                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#B45309]">
-                        Quest 03 · Casos en Huancayo
-                      </span>
-                      <h3 className="text-xl font-black font-heading text-[#18181A] mt-1 mb-2">
-                        Quest: Guardián al Rescate
-                      </h3>
-                      <p className="text-xs sm:text-sm text-slate-700 leading-relaxed mb-6">
-                        Toma la mejor decisión ciudadana ante situaciones reales en parques y colegios del Valle del Mantaro.
-                      </p>
+                      <div className="px-6 sm:px-7 pt-2">
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#B45309]">
+                          Quest 03 · Casos en Huancayo
+                        </span>
+                        <h3 className="text-xl font-black font-heading text-[#18181A] mt-1 mb-2">
+                          Quest: Guardián al Rescate
+                        </h3>
+                        <p className="text-xs sm:text-sm text-slate-700 leading-relaxed mb-5">
+                          Toma la mejor decisión ciudadana ante situaciones reales en parques y colegios del Valle del Mantaro.
+                        </p>
+                      </div>
                     </div>
 
-                    <div className="pt-4 border-t border-amber-900/10 flex items-center justify-between gap-3">
+                    <div className="px-6 sm:px-7 pb-6 pt-4 border-t border-amber-900/10 flex items-center justify-between gap-3">
                       <span className="text-xs font-bold text-amber-950/70">
                         {isQuest3Completed ? "✓ Completado (+20 pts)" : "3 misiones por clic"}
                       </span>
@@ -1778,51 +1844,153 @@ export const GamesSection: React.FC<GamesSectionProps> = ({ variant = "dashboard
         )}
 
         {/* ============================================================ */}
-        {/* ACTIVE 2D GAMES                                              */}
+        {/* ACTIVE 2D GAMES + RIGHT EDUCATIONAL KNOWLEDGE PANEL          */}
         {/* ============================================================ */}
-        {activeGame === "2d-planting" && (
-          <PlantingCanvas2D
-            onBack={() => setActiveGame("lobby")}
-            onComplete={() => {
-              verifyAndCompleteObjective(
-                "arcade-2d-planting",
-                "Juego 2D: Taller de Siembra",
-                35,
-                "quiz",
-                "quinual"
-              );
-            }}
-          />
-        )}
+        {(activeGame === "2d-planting" ||
+          activeGame === "2d-catcher" ||
+          activeGame === "2d-defender") && (() => {
+          const isCompleted =
+            activeGame === "2d-planting"
+              ? is2DPlantDone
+              : activeGame === "2d-catcher"
+              ? is2DCatcherDone
+              : is2DDefenderDone;
 
-        {activeGame === "2d-catcher" && (
-          <GuardianCatcher2D
-            onBack={() => setActiveGame("lobby")}
-            onComplete={() => {
-              verifyAndCompleteObjective(
-                "arcade-2d-catcher",
-                "Juego 2D: Atrapa la Lluvia Andina",
-                30,
-                "quiz"
-              );
-            }}
-          />
-        )}
+          const guide =
+            activeGame === "2d-planting"
+              ? {
+                  badge: "Siembra Técnica de Quinual",
+                  title: "¿Por qué sembrar así en la sierra?",
+                  whatWeDid:
+                    "Excavaste un hoyo de 35 cm, agregaste compost orgánico, trasplantaste el Quinual y lo regaste.",
+                  whyImportant:
+                    "Una profundidad adecuada permite que las raíces alcancen humedad profunda y resistan el viento seco de Huancayo. El compost aporta nutrientes vivos sin dañar el suelo.",
+                  frequency:
+                    "Trasplanta en época de lluvias (noviembre a marzo) y revisa la humedad de la tierra cada 3 a 4 días durante las primeras 4 semanas.",
+                }
+              : activeGame === "2d-catcher"
+              ? {
+                  badge: "Cosecha de Agua & Riego",
+                  title: "¿Por qué es importante regar las plantas?",
+                  whatWeDid:
+                    "Atrapaste gotas de lluvia, semillas y sol evitando heladas y residuos contaminantes.",
+                  whyImportant:
+                    "El agua disuelve los minerales del suelo para que las raíces puedan absorberlos y regula la temperatura de las hojas frente a la radiación solar intensa de los Andes.",
+                  frequency:
+                    "En plantones jóvenes de Huancayo, riega cada 2 a 3 días (2–3 veces por semana), siempre temprano (6:00–8:00 a.m.) o al atardecer para evitar que el sol evapore el agua.",
+                }
+              : {
+                  badge: "Protección contra Heladas y Plagas",
+                  title: "¿Por qué proteger la Cantuta en campo?",
+                  whatWeDid:
+                    "Neutralizaste plagas y bloques de granizo antes de que dañaran el árbol sagrado.",
+                  whyImportant:
+                    "Las heladas nocturnas y las plagas queman los brotes tiernos de la Cantuta. El control oportuno y las barreras naturales evitan usar pesticidas químicos.",
+                  frequency:
+                    "Revisa hojas y tallos 1 vez por semana y coloca mulch de ichu en la base antes de las heladas de mayo a agosto.",
+                };
 
-        {activeGame === "2d-defender" && (
-          <ValleyDefender2D
-            onBack={() => setActiveGame("lobby")}
-            onComplete={() => {
-              verifyAndCompleteObjective(
-                "arcade-2d-defender",
-                "Juego 2D: Defensor de la Cantuta",
-                25,
-                "quiz",
-                "cantuta"
-              );
-            }}
-          />
-        )}
+          return (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div className="lg:col-span-8">
+                {activeGame === "2d-planting" && (
+                  <PlantingCanvas2D
+                    onBack={() => setActiveGame("lobby")}
+                    onComplete={() => {
+                      verifyAndCompleteObjective(
+                        "arcade-2d-planting",
+                        "Juego 2D: Taller de Siembra",
+                        35,
+                        "quiz",
+                        "quinual"
+                      );
+                    }}
+                  />
+                )}
+
+                {activeGame === "2d-catcher" && (
+                  <GuardianCatcher2D
+                    onBack={() => setActiveGame("lobby")}
+                    onComplete={() => {
+                      verifyAndCompleteObjective(
+                        "arcade-2d-catcher",
+                        "Juego 2D: Atrapa la Lluvia Andina",
+                        30,
+                        "quiz"
+                      );
+                    }}
+                  />
+                )}
+
+                {activeGame === "2d-defender" && (
+                  <ValleyDefender2D
+                    onBack={() => setActiveGame("lobby")}
+                    onComplete={() => {
+                      verifyAndCompleteObjective(
+                        "arcade-2d-defender",
+                        "Juego 2D: Defensor de la Cantuta",
+                        25,
+                        "quiz",
+                        "cantuta"
+                      );
+                    }}
+                  />
+                )}
+              </div>
+
+              {/* Right Educational Panel */}
+              <aside className="lg:col-span-4 bg-white rounded-[2.2rem] border border-slate-200 p-6 shadow-xl flex flex-col gap-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-[#DFF5E3] text-[#15803D]">
+                    {guide.badge}
+                  </span>
+                  <span
+                    className={`text-[10px] font-black px-2.5 py-1 rounded-full ${
+                      isCompleted
+                        ? "bg-emerald-600 text-white"
+                        : "bg-slate-100 text-slate-600"
+                    }`}
+                  >
+                    {isCompleted ? "✓ Completado" : "En práctica"}
+                  </span>
+                </div>
+
+                <div>
+                  <h4 className="text-lg font-black font-heading text-[#18181A] leading-snug">
+                    {guide.title}
+                  </h4>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                    {guide.whatWeDid}
+                  </p>
+                </div>
+
+                <div
+                  className={`rounded-2xl p-4 border transition-all ${
+                    isCompleted
+                      ? "bg-[#E7F4E4] border-emerald-300 shadow-xs"
+                      : "bg-[#F8FAF8] border-slate-200/80"
+                  }`}
+                >
+                  <p className="text-[11px] font-black uppercase tracking-wider text-[#1D5B34] mb-1">
+                    🌱 ¿Por qué es importante?
+                  </p>
+                  <p className="text-xs text-slate-700 leading-relaxed">
+                    {guide.whyImportant}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl p-4 bg-[#F8F2DC]/75 border border-amber-200/90">
+                  <p className="text-[11px] font-black uppercase tracking-wider text-[#92400E] mb-1">
+                    ⏱️ ¿Cada cuánto tiempo hacerlo?
+                  </p>
+                  <p className="text-xs text-slate-700 leading-relaxed">
+                    {guide.frequency}
+                  </p>
+                </div>
+              </aside>
+            </div>
+          );
+        })()}
 
         {/* ============================================================ */}
         {/* ACTIVE CLICK QUEST 1 ("PLANTAR POR PRIMERA VEZ")             */}

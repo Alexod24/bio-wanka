@@ -53,6 +53,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       isExternal: false,
     },
     {
+      id: "jardin",
+      label: "Mi Jardín",
+      icon: Sprout,
+      isExternal: false,
+    },
+    {
       id: "mapa",
       label: "Mapa & Misiones",
       icon: Compass,

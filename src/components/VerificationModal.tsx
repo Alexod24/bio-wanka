@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { 
   CheckCircle2, 
   X, 
@@ -206,9 +207,9 @@ export const VerificationModal: React.FC<VerificationModalProps> = ({
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-99999 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200 select-none">
-      <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-[#E4E3D5] shadow-2xl relative">
+  const modalContent = (
+    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200 select-none overflow-y-auto">
+      <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-[#E4E3D5] shadow-2xl relative my-auto">
         <button
           onClick={onClose}
           className="absolute top-4 right-4 p-2 rounded-full hover:bg-stone-100 text-stone-500 transition-colors"
@@ -497,5 +498,11 @@ export const VerificationModal: React.FC<VerificationModalProps> = ({
       </div>
     </div>
   );
+
+  if (typeof document !== "undefined") {
+    return createPortal(modalContent, document.body);
+  }
+
+  return modalContent;
 };
 

@@ -96,3 +96,72 @@ html[data-magicui-theme-vt="active"]::view-transition-new(root) {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* BioWanka Landing Page Motion Keyframes */
+@keyframes bioFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bioFloatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes bioZoomSlow {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes bioPulseGlow {
+  0%, 100% {
+    opacity: 0.7;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+.animate-bio-fade-up {
+  animation: bioFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-bio-float-slow {
+  animation: bioFloatSlow 5.5s ease-in-out infinite;
+}
+
+.animate-bio-zoom-slow {
+  animation: bioZoomSlow 18s ease-in-out infinite;
+}
+
+.animate-bio-pulse-glow {
+  animation: bioPulseGlow 3.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-bio-fade-up,
+  .animate-bio-float-slow,
+  .animate-bio-zoom-slow,
+  .animate-bio-pulse-glow {
+    animation: none !important;
+  }
+}

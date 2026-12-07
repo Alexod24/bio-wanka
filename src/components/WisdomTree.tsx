@@ -149,98 +149,121 @@ export const WisdomTree: React.FC<WisdomTreeProps> = ({
           </p>
         </div>
       </div>
+    </div>
+  );
+};
 
-      {/* Evolución de Niveles del Árbol (Bloqueado / Desbloqueado según puntos) */}
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full mt-3.5 bg-white border border-slate-200/80 rounded-2xl p-3 text-left cursor-default"
-      >
-        <div className="flex items-center justify-between mb-2.5">
-          <span className="text-[10px] font-black uppercase tracking-wider text-[#18181A]">
-            Niveles del Árbol ({TREE_STAGES.filter((s) => points >= s.minPoints).length}/
-            {TREE_STAGES.length})
+interface TreeLevelsPanelProps {
+  points: number;
+  level: number;
+}
+
+export const TreeLevelsPanel: React.FC<TreeLevelsPanelProps> = ({
+  points,
+  level,
+}) => {
+  const unlockedCount = TREE_STAGES.filter((s) => points >= s.minPoints).length;
+
+  return (
+    <div className="w-full bg-[#F8FAF8] border border-slate-200/80 rounded-[2rem] p-5 text-left">
+      <div className="flex items-center justify-between gap-2 mb-4">
+        <div className="flex items-center gap-2">
+          <span className="w-7 h-7 rounded-xl bg-[#DFF5E3] text-[#1D5B34] flex items-center justify-center">
+            <Sprout className="w-4 h-4" />
           </span>
-          <span className="text-[10px] font-bold text-emerald-700">
-            {points} EcoPuntos
-          </span>
+          <div>
+            <h3 className="text-sm font-black font-heading text-[#18181A] leading-tight">
+              Niveles del Árbol
+            </h3>
+            <p className="text-[10px] font-bold text-slate-500">
+              {unlockedCount}/{TREE_STAGES.length} etapas desbloqueadas
+            </p>
+          </div>
         </div>
+        <span className="text-[11px] font-black text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-full">
+          {points} pts
+        </span>
+      </div>
 
-        <div className="grid grid-cols-3 gap-2">
-          {TREE_STAGES.map((stage) => {
-            const isUnlocked = points >= stage.minPoints;
-            const isCurrent = level === stage.level;
-            const missingPts = Math.max(0, stage.minPoints - points);
+      <div className="grid grid-cols-2 gap-2.5">
+        {TREE_STAGES.map((stage) => {
+          const isUnlocked = points >= stage.minPoints;
+          const isCurrent = level === stage.level;
+          const missingPts = Math.max(0, stage.minPoints - points);
 
-            return (
-              <div
-                key={stage.level}
-                title={
-                  isUnlocked
-                    ? `Nivel ${stage.level}: ${stage.name} (Desbloqueado)`
-                    : `Nivel ${stage.level}: ${stage.name} · Faltan ${missingPts} EcoPuntos`
-                }
-                className={`relative rounded-xl p-2 border flex flex-col items-center text-center transition-all ${
+          return (
+            <div
+              key={stage.level}
+              title={
+                isUnlocked
+                  ? `Nivel ${stage.level}: ${stage.name} (Desbloqueado)`
+                  : `Nivel ${stage.level}: ${stage.name} · Faltan ${missingPts} EcoPuntos`
+              }
+              className={`relative rounded-2xl p-3 border flex flex-col items-center text-center transition-all ${
+                isCurrent
+                  ? "bg-white border-emerald-500 ring-2 ring-emerald-500/20 shadow-sm"
+                  : isUnlocked
+                  ? "bg-white border-emerald-200"
+                  : "bg-slate-50/80 border-slate-200/80 opacity-80"
+              }`}
+            >
+              <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-white border border-slate-100 mb-2 flex items-center justify-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={stage.imageUrl}
+                  alt={`Nivel ${stage.level} ${stage.name}`}
+                  className={`w-full h-full object-contain mix-blend-multiply transition-all ${
+                    isUnlocked ? "" : "grayscale contrast-75 opacity-40"
+                  }`}
+                />
+                {!isUnlocked && (
+                  <div className="absolute inset-0 bg-slate-900/15 flex items-center justify-center">
+                    <div className="w-6 h-6 rounded-full bg-slate-900/85 text-white flex items-center justify-center shadow-xs">
+                      <Lock className="w-3 h-3" />
+                    </div>
+                  </div>
+                )}
+                {isUnlocked && (
+                  <span className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center">
+                    <CheckCircle2 className="w-2.5 h-2.5" />
+                  </span>
+                )}
+              </div>
+
+              <span
+                className={`text-[11px] font-black leading-tight ${
                   isCurrent
-                    ? "bg-emerald-50/90 border-emerald-500 ring-2 ring-emerald-500/20"
+                    ? "text-emerald-800"
                     : isUnlocked
-                    ? "bg-[#F8FAF8] border-emerald-200"
-                    : "bg-slate-50 border-slate-200/80 opacity-75"
+                    ? "text-[#18181A]"
+                    : "text-slate-500"
                 }`}
               >
-                <div className="relative w-11 h-11 rounded-lg overflow-hidden bg-white border border-slate-100 mb-1.5 flex items-center justify-center">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={stage.imageUrl}
-                    alt={`Nivel ${stage.level} ${stage.name}`}
-                    className={`w-full h-full object-contain mix-blend-multiply transition-all ${
-                      isUnlocked ? "" : "grayscale contrast-75 opacity-45"
-                    }`}
-                  />
-                  {!isUnlocked && (
-                    <div className="absolute inset-0 bg-slate-900/20 flex items-center justify-center">
-                      <div className="w-5 h-5 rounded-full bg-slate-900/85 text-white flex items-center justify-center shadow-xs">
-                        <Lock className="w-2.5 h-2.5" />
-                      </div>
-                    </div>
-                  )}
-                  {isUnlocked && (
-                    <span className="absolute top-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-600 text-white flex items-center justify-center">
-                      <CheckCircle2 className="w-2.5 h-2.5" />
-                    </span>
-                  )}
-                </div>
+                Nv.{stage.level} · {stage.name}
+              </span>
 
-                <span
-                  className={`text-[9px] font-black leading-tight ${
-                    isCurrent
-                      ? "text-emerald-800"
-                      : isUnlocked
-                      ? "text-[#18181A]"
-                      : "text-slate-400"
-                  }`}
-                >
-                  Nv.{stage.level} · {stage.name}
-                </span>
+              <span className="text-[9px] font-semibold text-slate-400 mt-0.5">
+                {stage.heightHint}
+              </span>
 
-                <span
-                  className={`text-[8px] font-bold mt-0.5 px-1.5 py-0.5 rounded-full ${
-                    isCurrent
-                      ? "bg-emerald-600 text-white"
-                      : isUnlocked
-                      ? "bg-emerald-100 text-emerald-800"
-                      : "bg-slate-200/80 text-slate-600"
-                  }`}
-                >
-                  {isCurrent
-                    ? "Actual"
+              <span
+                className={`text-[9px] font-extrabold mt-1.5 px-2 py-0.5 rounded-full ${
+                  isCurrent
+                    ? "bg-emerald-600 text-white"
                     : isUnlocked
-                    ? "Desbloqueado"
-                    : `🔒 ${stage.minPoints} pts`}
-                </span>
-              </div>
-            );
-          })}
-        </div>
+                    ? "bg-emerald-100 text-emerald-800"
+                    : "bg-slate-200/90 text-slate-600"
+                }`}
+              >
+                {isCurrent
+                  ? "Actual"
+                  : isUnlocked
+                  ? "Desbloqueado"
+                  : `🔒 ${stage.minPoints} pts`}
+              </span>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

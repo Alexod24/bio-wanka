@@ -8,8 +8,9 @@ import { VerificationModal } from "@/components/VerificationModal";
 import { CommunitySection } from "@/components/CommunitySection";
 import { GamesSection } from "@/components/GamesSection";
 import { OnboardingTour } from "@/components/OnboardingTour";
-import { WisdomTree } from "@/components/WisdomTree";
+import { WisdomTree, TreeLevelsPanel } from "@/components/WisdomTree";
 import { AdminPanel } from "@/components/AdminPanel";
+import { CollectibleGarden } from "@/components/CollectibleGarden";
 import { NATIVE_PLANTS, CURRENT_MISSION } from "@/data/mockData";
 import { Plant } from "@/types";
 import { 
@@ -249,6 +250,7 @@ export default function ExploraPage() {
               </div>
               <h1 className="text-base sm:text-2xl font-black font-heading tracking-tight text-[#18181A] truncate">
                 {activeSection === "overview" && "BioWanka (BWK)"}
+                {activeSection === "jardin" && "Mi Jardín Coleccionable"}
                 {activeSection === "mapa" && "Mapa & Misiones"}
                 {activeSection === "estadisticas" && "Mis Progresos"}
                 {activeSection === "catalogo" && "Catálogo Nativo"}
@@ -400,6 +402,7 @@ export default function ExploraPage() {
           <div id="tour-nav-menu" className="flex items-center gap-2 border-b border-slate-100 pb-3.5 overflow-x-auto no-scrollbar -mx-1 px-1">
             {[
               { id: "overview", label: "Resumen (Isla 3D)" },
+              { id: "jardin", label: "Mi Jardín" },
               { id: "mapa", label: "Mapa & Misiones" },
               { id: "estadisticas", label: "Mis Progresos" },
               { id: "catalogo", label: "Catálogo Nativo" },
@@ -561,105 +564,9 @@ export default function ExploraPage() {
 
                 </div>
 
-                {/* RIGHT COLUMN (4 COLS): "Positive Activities" & "Negative Activities" */}
-                <div className="lg:col-span-4 flex flex-col justify-between gap-8 pl-0 lg:pl-2">
-                  
-                  {/* 1. Positive Activities */}
-                  <div>
-                    <div className="flex items-center gap-2.5 mb-5">
-                      <span className="w-6 h-6 rounded-lg bg-[#A3E635]/40 text-[#15803D] flex items-center justify-center">
-                        <Smile className="w-4 h-4" />
-                      </span>
-                      <h3 className="text-base font-black font-heading text-[#18181A]">
-                        Actividades Positivas
-                      </h3>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4">
-                      {/* Glowing Green Circle 1: Percentage */}
-                      <div
-                        onClick={() => setActiveSection("catalogo")}
-                        className="flex flex-col items-center text-center group cursor-pointer"
-                      >
-                        <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-[#86EFAC] via-[#A7F3D0] to-[#6EE7B7] shadow-[0_0_25px_rgba(110,231,183,0.6)] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-                          <span className="text-base font-black font-heading text-[#1B4332]">
-                            {floraConservationPct > 0 ? `${floraConservationPct}%` : "85.5%"}
-                          </span>
-                        </div>
-                        <p className="text-xs font-bold text-slate-600 leading-snug max-w-[130px]">
-                          Flora Nativa Registrada en el Mantaro
-                        </p>
-                      </div>
-
-                      {/* Glowing Green Circle 2: Target Icon */}
-                      <div
-                        onClick={() => setShowMissionVerification(true)}
-                        className="flex flex-col items-center text-center group cursor-pointer"
-                      >
-                        <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-[#A3E635]/80 via-[#86EFAC] to-[#6EE7B7] shadow-[0_0_25px_rgba(134,239,172,0.6)] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-                          <Target className="w-7 h-7 text-[#1B4332] stroke-[2.2]" />
-                        </div>
-                        <p className="text-xs font-bold text-slate-600 leading-snug max-w-[140px]">
-                          Meta Científica ODS 15 de Conservación
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* 2. Negative Activities / Threats Mitigated */}
-                  <div>
-                    <div className="flex items-center gap-2.5 mb-5">
-                      <span className="w-6 h-6 rounded-lg bg-orange-200/70 text-orange-700 flex items-center justify-center">
-                        <Frown className="w-4 h-4" />
-                      </span>
-                      <h3 className="text-base font-black font-heading text-[#18181A]">
-                        Amenazas Mitigadas
-                      </h3>
-                    </div>
-
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                      {/* Muted Outlined Circle 1 */}
-                      <div className="flex flex-col items-center text-center opacity-55 hover:opacity-100 transition-opacity">
-                        <div className="w-15 h-15 rounded-full border border-slate-300 flex items-center justify-center text-slate-400 mb-2">
-                          <Flame className="w-5 h-5" />
-                        </div>
-                        <span className="text-[11px] font-semibold text-slate-400 leading-tight">
-                          Quema de Pastizales
-                        </span>
-                      </div>
-
-                      {/* Muted Outlined Circle 2 */}
-                      <div className="flex flex-col items-center text-center opacity-55 hover:opacity-100 transition-opacity">
-                        <div className="w-15 h-15 rounded-full border border-slate-300 flex items-center justify-center text-slate-400 mb-2">
-                          <Axe className="w-5 h-5" />
-                        </div>
-                        <span className="text-[11px] font-semibold text-slate-400 leading-tight">
-                          Tala de Quinual
-                        </span>
-                      </div>
-
-                      {/* Muted Outlined Circle 3 */}
-                      <div className="flex flex-col items-center text-center opacity-55 hover:opacity-100 transition-opacity">
-                        <div className="w-15 h-15 rounded-full border border-slate-300 flex items-center justify-center text-slate-400 mb-2">
-                          <AlertTriangle className="w-5 h-5" />
-                        </div>
-                        <span className="text-[11px] font-semibold text-slate-400 leading-tight">
-                          Erosión de Riberas
-                        </span>
-                      </div>
-
-                      {/* Muted Outlined Circle 4 */}
-                      <div className="flex flex-col items-center text-center opacity-55 hover:opacity-100 transition-opacity mt-1">
-                        <div className="w-15 h-15 rounded-full border border-slate-300 flex items-center justify-center text-slate-400 mb-2">
-                          <CloudOff className="w-5 h-5" />
-                        </div>
-                        <span className="text-[11px] font-semibold text-slate-400 leading-tight">
-                          Estrés Hídrico Andino
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
+                {/* RIGHT COLUMN (4 COLS): Niveles del Árbol (Bloqueado / Desbloqueado) */}
+                <div className="lg:col-span-4 flex flex-col justify-center pl-0 lg:pl-2">
+                  <TreeLevelsPanel points={stats.points} level={stats.level} />
                 </div>
 
               </div>
@@ -983,6 +890,12 @@ export default function ExploraPage() {
           {/* ========================================================== */}
           {/* SECCIÓN 6: JUEGA Y APRENDE · MINIJUEGOS (VISTA DEDICADA)   */}
           {/* ========================================================== */}
+          {activeSection === "jardin" && (
+            <div className="pb-6">
+              <CollectibleGarden onGoToMap={() => setActiveSection("mapa")} />
+            </div>
+          )}
+
           {activeSection === "juega" && (
             <div className="pb-6">
               <GamesSection variant="dashboard" />
