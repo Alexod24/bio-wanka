@@ -9,11 +9,24 @@ import {
   X,
   Leaf,
   CheckCircle2,
-  FileCheck2
+  FileCheck2,
+  LocateFixed,
+  Wifi,
+  WifiOff,
+  RefreshCw
 } from "lucide-react";
 import type { Map as LeafletMap, LayerGroup } from "leaflet";
 import { VerificationModal } from "@/components/VerificationModal";
 import { useGame } from "@/context/GameContext";
+import { getCurrentGPS, getDistanceMeters } from "@/lib/geo";
+import {
+  loadSavedCustomPins,
+  saveCustomPinsLocally,
+  queueOfflineRecord,
+  syncPendingOfflineRecords,
+  getPendingOfflineCount,
+  type OfflineSightingRecord,
+} from "@/lib/offlineQueue";
 
 interface PlantMarkerData {
   id: string;
@@ -232,6 +245,39 @@ export const MapExplorer: React.FC = () => {
   const [newPinName, setNewPinName] = useState("");
   const [newPinDesc, setNewPinDesc] = useState("");
 
+  // Live GPS + Offline-first Sync State
+  const [liveGps, setLiveGps] = useState<{ lat: number; lng: number; accuracy: number } | null>(null);
+  const [isLocating, setIsLocating] = useState(false);
+  const [gpsError, setGpsError] = useState<string | null>(null);
+  const [isOnline, setIsOnline] = useState(true);
+  const [pendingSyncCount, setPendingSyncCount] = useState(0);
+
+  // Load saved custom pins and monitor online/offline sync
+  useEffect(() => {
+    const saved = loadSavedCustomPins();
+    if (saved.length > 0) {
+      setUserCreatedPins(saved);
+    }
+
+    const updateOnlineStatus = async () => {
+      const online = typeof navigator !== "undefined" ? navigator.onLine : true;
+      setIsOnline(online);
+      if (online) {
+        await syncPendingOfflineRecords();
+      }
+      const pending = await getPendingOfflineCount();
+      setPendingSyncCount(pending);
+    };
+
+    updateOnlineStatus();
+    window.addEventListener("online", updateOnlineStatus);
+    window.addEventListener("offline", updateOnlineStatus);
+    return () => {
+      window.removeEventListener("online", updateOnlineStatus);
+      window.removeEventListener("offline", updateOnlineStatus);
+    };
+  }, []);
+
   const tileLayerRef = useRef<unknown>(null);
 
   const getTileUrl = (type: string) => {
@@ -255,7 +301,17 @@ export const MapExplorer: React.FC = () => {
     ) => {
       markersGroup.clearLayers();
 
-      const allData = [...MARKERS_DATA, ...userCreatedPins];
+      const baseMarkers = MARKERS_DATA.map((m) =>
+        m.id === "geraldine-player" && liveGps
+          ? {
+              ...m,
+              lat: liveGps.lat,
+              lng: liveGps.lng,
+              location: `GPS en vivo (±${liveGps.accuracy} m)`,
+            }
+          : m
+      );
+      const allData = [...baseMarkers, ...userCreatedPins];
 
       allData.forEach((item) => {
         const isPlayer = item.type === "player";
@@ -319,7 +375,7 @@ export const MapExplorer: React.FC = () => {
         markersGroup.addLayer(marker);
       });
     },
-    [isObjectiveCompleted, userCreatedPins]
+    [isObjectiveCompleted, userCreatedPins, liveGps]
   );
 
   useEffect(() => {
@@ -407,16 +463,31 @@ export const MapExplorer: React.FC = () => {
     setSelectedMarker(MARKERS_DATA[0]);
   };
 
+  const handleLocateGPS = async () => {
+    setIsLocating(true);
+    setGpsError(null);
+    try {
+      const pos = await getCurrentGPS();
+      setLiveGps(pos);
+      mapInstanceRef.current?.setView([pos.lat, pos.lng], 16, { animate: true });
+    } catch (err) {
+      setGpsError(err instanceof Error ? err.message : "No se pudo obtener GPS.");
+      setTimeout(() => setGpsError(null), 4000);
+    } finally {
+      setIsLocating(false);
+    }
+  };
+
   // Launch verification modal for this marker
   const handleStartVerification = (marker: PlantMarkerData) => {
     setVerifyingMarker(marker);
     setSelectedMarker(null);
   };
 
-  const handleSaveCustomPin = () => {
+  const handleSaveCustomPin = async () => {
     if (!tempPinCoord || !newPinName.trim()) return;
 
-    const newMarker: PlantMarkerData = {
+    const newRecord: OfflineSightingRecord = {
       id: `custom-${Date.now()}`,
       name: newPinName.trim(),
       scientificName: "Especie registrada por la comunidad",
@@ -428,16 +499,32 @@ export const MapExplorer: React.FC = () => {
       type: "plant",
       points: 25,
       imageUrl: "/assets/cantuta-mission.jpg",
-      expectedCode: "HUANCAYO-VERDE",
+      expectedCode: "BIOWANKA",
+      createdAt: new Date().toISOString(),
+      synced: isOnline,
     };
 
-    setUserCreatedPins((prev) => [...prev, newMarker]);
+    const updated = [...userCreatedPins, newRecord];
+    setUserCreatedPins(updated);
+    saveCustomPinsLocally(updated as OfflineSightingRecord[]);
+
+    if (!isOnline) {
+      await queueOfflineRecord(newRecord);
+      const pending = await getPendingOfflineCount();
+      setPendingSyncCount(pending);
+    } else {
+      await queueOfflineRecord(newRecord);
+      await syncPendingOfflineRecords();
+      const pending = await getPendingOfflineCount();
+      setPendingSyncCount(pending);
+    }
+
     setTempPinCoord(null);
     setNewPinName("");
     setNewPinDesc("");
 
     // Prompt user to verify this new pin immediately
-    setVerifyingMarker(newMarker);
+    setVerifyingMarker(newRecord);
   };
 
   return (
@@ -494,9 +581,23 @@ export const MapExplorer: React.FC = () => {
         </div>
 
         <button
+          onClick={handleLocateGPS}
+          disabled={isLocating}
+          title="Ubicar mi GPS en vivo"
+          className={`h-9 px-3 rounded-2xl backdrop-blur-md flex items-center gap-1.5 shadow-md border text-[11px] font-black transition-all cursor-pointer ${
+            liveGps
+              ? "bg-emerald-600 text-white border-emerald-500"
+              : "bg-white/95 hover:bg-white text-[#18181A] border-slate-200/80"
+          }`}
+        >
+          <LocateFixed className={`w-3.5 h-3.5 ${isLocating ? "animate-spin" : ""}`} />
+          <span className="hidden sm:inline">{liveGps ? `GPS ±${liveGps.accuracy}m` : "Mi GPS"}</span>
+        </button>
+
+        <button
           onClick={handleCenterHuancayo}
           title="Centrar en Huancayo"
-          className="w-9 h-9 rounded-2xl bg-white/95 backdrop-blur-md hover:bg-white text-[#18181A] flex items-center justify-center shadow-md border border-slate-200/80 transition-transform active:rotate-45"
+          className="w-9 h-9 rounded-2xl bg-white/95 backdrop-blur-md hover:bg-white text-[#18181A] flex items-center justify-center shadow-md border border-slate-200/80 transition-transform active:rotate-45 cursor-pointer"
         >
           <Navigation className="w-4 h-4 text-[#18181A] transform -rotate-45" />
         </button>
@@ -523,10 +624,34 @@ export const MapExplorer: React.FC = () => {
         </div>
       </div>
 
-      {/* BANNER INFERIOR ESTILO TOOLTIP NEGRO (#18181A) */}
-      <div className="absolute bottom-3 left-3.5 sm:bottom-3.5 sm:left-4 z-20 bg-[#18181A] text-white text-[11px] font-extrabold px-3.5 py-1.5 rounded-full shadow-lg flex items-center gap-2 pointer-events-none select-none max-w-[85%] truncate">
-        <span className="w-2 h-2 rounded-full bg-[#4ADE80] shrink-0" />
-        <span className="truncate">{MARKERS_DATA.length + userCreatedPins.length} objetivos botánicos activos</span>
+      {/* BANNER INFERIOR ESTILO TOOLTIP NEGRO (#18181A) + ESTADO OFFLINE/PWA */}
+      <div className="absolute bottom-3 left-3.5 sm:bottom-3.5 sm:left-4 z-20 flex flex-wrap items-center gap-2 max-w-[90%]">
+        <div className="bg-[#18181A] text-white text-[11px] font-extrabold px-3.5 py-1.5 rounded-full shadow-lg flex items-center gap-2 select-none">
+          <span className="w-2 h-2 rounded-full bg-[#4ADE80] shrink-0" />
+          <span className="truncate">{MARKERS_DATA.length + userCreatedPins.length} objetivos botánicos activos</span>
+        </div>
+
+        <div
+          className={`text-[10px] font-extrabold px-3 py-1.5 rounded-full shadow-lg flex items-center gap-1.5 select-none ${
+            isOnline ? "bg-emerald-950/90 text-emerald-300" : "bg-amber-500 text-[#18181A]"
+          }`}
+        >
+          {isOnline ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
+          <span>
+            {isOnline
+              ? pendingSyncCount > 0
+                ? `Sincronizando (${pendingSyncCount})...`
+                : "PWA Online"
+              : `Modo Offline (${pendingSyncCount} en cola)`}
+          </span>
+          {pendingSyncCount > 0 && isOnline && <RefreshCw className="w-3 h-3 animate-spin" />}
+        </div>
+
+        {gpsError && (
+          <div className="bg-rose-600 text-white text-[10px] font-bold px-3 py-1.5 rounded-full shadow-lg">
+            {gpsError}
+          </div>
+        )}
       </div>
 
       {/* FORMULARIO: REGISTRAR PLANTA */}
@@ -636,11 +761,20 @@ export const MapExplorer: React.FC = () => {
             {selectedMarker.description}
           </p>
 
-          <div className="bg-[#FAF9F3] p-2.5 rounded-2xl border border-[#E4E3D5] mb-3 flex items-center gap-2">
-            <MapPinIcon className="w-3.5 h-3.5 text-[#3E7E36] shrink-0" />
-            <span className="text-[11px] font-bold text-[#202B1D] truncate">
-              {selectedMarker.location}
-            </span>
+          <div className="bg-[#FAF9F3] p-2.5 rounded-2xl border border-[#E4E3D5] mb-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <MapPinIcon className="w-3.5 h-3.5 text-[#3E7E36] shrink-0" />
+              <span className="text-[11px] font-bold text-[#202B1D] truncate">
+                {selectedMarker.location}
+              </span>
+            </div>
+            {liveGps && selectedMarker.type !== "player" && (
+              <span className="text-[10px] font-black text-[#3E7E36] bg-[#E7F4E4] px-2 py-0.5 rounded-full shrink-0">
+                {Math.round(
+                  getDistanceMeters(liveGps.lat, liveGps.lng, selectedMarker.lat, selectedMarker.lng)
+                )} m
+              </span>
+            )}
           </div>
 
           <div className="flex items-center justify-between pt-1 border-t border-[#E4E3D5]/70">
@@ -689,7 +823,8 @@ export const MapExplorer: React.FC = () => {
             title: verifyingMarker.name,
             description: verifyingMarker.description,
             points: verifyingMarker.points,
-            expectedCode: verifyingMarker.expectedCode || "WANKA-CANTUTA-01",
+            expectedCode: verifyingMarker.expectedCode || "BIOWANKA",
+            coords: { lat: verifyingMarker.lat, lng: verifyingMarker.lng },
             plantId: verifyingMarker.plantId,
             question: verifyingMarker.question,
           }}

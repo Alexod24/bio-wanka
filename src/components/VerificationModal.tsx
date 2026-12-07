@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { 
   CheckCircle2, 
   X, 
@@ -9,8 +9,11 @@ import {
   KeyRound, 
   HelpCircle,
   AlertCircle,
-  FileCheck2
+  FileCheck2,
+  MapPin,
+  Camera
 } from "lucide-react";
+import { getCurrentGPS, getDistanceMeters } from "@/lib/geo";
 
 export interface VerificationModalProps {
   isOpen: boolean;
@@ -21,6 +24,7 @@ export interface VerificationModalProps {
     description: string;
     points: number;
     expectedCode?: string;
+    coords?: { lat: number; lng: number };
     question?: {
       q: string;
       options: string[];
@@ -55,6 +59,62 @@ export const VerificationModal: React.FC<VerificationModalProps> = ({
   const [isVerifying, setIsVerifying] = useState(false);
   const [verificationSuccess, setVerificationSuccess] = useState(false);
 
+  // Live GPS proximity check
+  const [gpsStatus, setGpsStatus] = useState<string>("Obteniendo señal GPS...");
+  const [gpsDistance, setGpsDistance] = useState<number | null>(null);
+
+  // Real Camera Preview for QR Tab
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [cameraActive, setCameraActive] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    getCurrentGPS()
+      .then((pos) => {
+        if (!active) return;
+        if (objective.coords) {
+          const dist = Math.round(
+            getDistanceMeters(pos.lat, pos.lng, objective.coords.lat, objective.coords.lng)
+          );
+          setGpsDistance(dist);
+          setGpsStatus(`GPS activo (±${pos.accuracy}m) · A ${dist} m del punto`);
+        } else {
+          setGpsStatus(`GPS verificado (${pos.lat.toFixed(4)}, ${pos.lng.toFixed(4)} · ±${pos.accuracy}m)`);
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        setGpsStatus("Modo Offline / GPS manual disponible");
+      });
+    return () => {
+      active = false;
+    };
+  }, [isOpen, objective.coords]);
+
+  useEffect(() => {
+    if (!isOpen || activeTab !== "qr") {
+      setCameraActive(false);
+      return;
+    }
+    let stream: MediaStream | null = null;
+    if (typeof navigator !== "undefined" && navigator.mediaDevices?.getUserMedia) {
+      navigator.mediaDevices
+        .getUserMedia({ video: { facingMode: "environment" } })
+        .then((s) => {
+          stream = s;
+          if (videoRef.current) {
+            videoRef.current.srcObject = s;
+            setCameraActive(true);
+          }
+        })
+        .catch(() => setCameraActive(false));
+    }
+    return () => {
+      stream?.getTracks().forEach((t) => t.stop());
+    };
+  }, [isOpen, activeTab]);
+
   if (!isOpen) return null;
 
   // 1. QR Verification
@@ -75,7 +135,6 @@ export const VerificationModal: React.FC<VerificationModalProps> = ({
     const validCodes = [
       "BIOWANKA",
       "BIO-WANKA",
-      "WANKA-TUTA",
       "WANKA-CANTUTA-01",
       "WANKA-QUINUAL-02",
       "WANKA-QUISHUAR-03",
@@ -158,18 +217,31 @@ export const VerificationModal: React.FC<VerificationModalProps> = ({
         </button>
 
         {/* Modal Header */}
-        <div className="flex items-center gap-2.5 pb-3 border-b border-[#E4E3D5] mb-4">
+        <div className="flex items-center gap-2.5 pb-3 border-b border-[#E4E3D5] mb-3">
           <div className="w-10 h-10 rounded-2xl bg-[#E7F4E4] flex items-center justify-center text-[#3E7E36] border border-[#52A447]/30">
             <FileCheck2 className="w-5 h-5" />
           </div>
           <div>
             <span className="text-[10px] font-black uppercase text-[#52A447] tracking-wider">
-              Verificación Obligatoria
+              Verificación Multimodal
             </span>
             <h3 className="text-sm font-black font-heading text-[#202B1D] leading-tight">
               {objective.title}
             </h3>
           </div>
+        </div>
+
+        {/* Live GPS Proximity Badge */}
+        <div className="flex items-center justify-between gap-2 bg-[#FAF9F3] border border-[#E4E3D5] rounded-xl px-3 py-1.5 mb-3 text-[10px] font-bold text-[#3E7E36]">
+          <div className="flex items-center gap-1.5 truncate">
+            <MapPin className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">{gpsStatus}</span>
+          </div>
+          {gpsDistance !== null && gpsDistance <= 150 && (
+            <span className="bg-[#3E7E36] text-white px-2 py-0.5 rounded-full text-[9px] shrink-0">
+              En zona ✓
+            </span>
+          )}
         </div>
 
         {verificationSuccess ? (
@@ -244,17 +316,29 @@ export const VerificationModal: React.FC<VerificationModalProps> = ({
             {/* TAB 1: QR Scanner */}
             {activeTab === "qr" && (
               <div className="flex flex-col items-center text-center">
-                <div className="relative w-40 h-40 bg-stone-900 rounded-2xl overflow-hidden border-2 border-dashed border-[#52A447] flex items-center justify-center mb-3">
-                  <QrCode className="w-20 h-20 text-white/40" />
-                  <div className="absolute inset-x-3 h-0.5 bg-[#52A447] shadow-[0_0_8px_#52A447] animate-pulse"></div>
+                <div className="relative w-44 h-44 bg-stone-900 rounded-2xl overflow-hidden border-2 border-dashed border-[#52A447] flex items-center justify-center mb-3">
+                  <video
+                    ref={videoRef}
+                    autoPlay
+                    playsInline
+                    muted
+                    className={`absolute inset-0 w-full h-full object-cover ${cameraActive ? "opacity-100" : "opacity-0"}`}
+                  />
+                  {!cameraActive && <QrCode className="w-20 h-20 text-white/40" />}
+                  <div className="absolute inset-x-3 h-0.5 bg-[#52A447] shadow-[0_0_8px_#52A447] animate-pulse z-10"></div>
                 </div>
-                <p className="text-[11px] text-[#5C6856] mb-4">
-                  Apunta tu cámara al código QR impreso en el letrero botánico o presiona el botón para verificar.
+                <p className="text-[11px] text-[#5C6856] mb-4 flex items-center justify-center gap-1">
+                  <Camera className="w-3.5 h-3.5 text-[#3E7E36] shrink-0" />
+                  <span>
+                    {cameraActive
+                      ? "Cámara activa: enfoca el código QR de la placa botánica."
+                      : "Apunta tu cámara al código QR de la placa o presiona verificar."}
+                  </span>
                 </p>
                 <button
                   onClick={handleVerifyQR}
                   disabled={isVerifying}
-                  className="w-full bg-[#3E7E36] hover:bg-[#2E6228] text-white py-2.5 rounded-full text-xs font-black font-heading shadow-md active:scale-95 transition-transform"
+                  className="w-full bg-[#3E7E36] hover:bg-[#2E6228] text-white py-2.5 rounded-full text-xs font-black font-heading shadow-md active:scale-95 transition-transform cursor-pointer"
                 >
                   {isVerifying ? "Verificando QR en Huancayo..." : "Comprobar Escaneo de QR"}
                 </button>
@@ -275,7 +359,7 @@ export const VerificationModal: React.FC<VerificationModalProps> = ({
                   className="w-full uppercase tracking-wider text-xs px-3.5 py-2.5 rounded-xl border border-[#E4E3D5] bg-[#FAF9F3] focus:outline-none focus:ring-2 focus:ring-[#3E7E36] font-mono mb-2"
                 />
                 <p className="text-[10px] text-[#5C6856] mb-3">
-                  (Código de prueba: <code>BIOWANKA</code> o <code>WANKA-TUTA</code>).
+                  (Código de prueba oficial: <code>BIOWANKA</code>).
                 </p>
 
                 {codeError && (
@@ -295,31 +379,53 @@ export const VerificationModal: React.FC<VerificationModalProps> = ({
               </div>
             )}
 
-            {/* TAB 3: Evidencia Fotográfica */}
+            {/* TAB 3: Evidencia Fotográfica (Cámara / Galería Real) */}
             {activeTab === "photo" && (
               <div className="flex flex-col text-center">
-                <div 
-                  onClick={() => setPhotoSelected("/assets/cantuta-mission.jpg")}
-                  className={`w-full h-32 rounded-2xl border-2 border-dashed flex flex-col items-center justify-center cursor-pointer transition-colors mb-3 ${
+                <label
+                  className={`w-full h-36 rounded-2xl border-2 border-dashed flex flex-col items-center justify-center cursor-pointer transition-colors mb-3 overflow-hidden relative ${
                     photoSelected
                       ? "border-[#52A447] bg-[#E7F4E4]/30"
                       : "border-[#E4E3D5] hover:border-[#52A447] bg-[#FAF9F3]"
                   }`}
                 >
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const reader = new FileReader();
+                      reader.onload = () => {
+                        if (typeof reader.result === "string") {
+                          setPhotoSelected(reader.result);
+                        }
+                      };
+                      reader.readAsDataURL(file);
+                    }}
+                  />
                   {photoSelected ? (
-                    <div className="flex flex-col items-center gap-1">
-                      <CheckCircle2 className="w-6 h-6 text-[#3E7E36]" />
-                      <span className="text-xs font-bold text-[#3E7E36]">Foto adjuntada con éxito</span>
-                      <span className="text-[10px] text-[#5C6856]">Haz clic para cambiar</span>
-                    </div>
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={photoSelected}
+                        alt="Evidencia capturada"
+                        className="w-full h-full object-cover"
+                      />
+                      <span className="absolute bottom-2 bg-black/75 text-white text-[10px] font-bold px-3 py-1 rounded-full">
+                        Foto lista ✓ · Clic para cambiar
+                      </span>
+                    </>
                   ) : (
-                    <div className="flex flex-col items-center gap-1 text-[#5C6856]">
+                    <div className="flex flex-col items-center gap-1 text-[#5C6856] px-4">
                       <Upload className="w-6 h-6 text-[#3E7E36]" />
-                      <span className="text-xs font-bold">Haz clic para tomar o subir foto</span>
+                      <span className="text-xs font-bold">Tomar foto o subir desde galería</span>
                       <span className="text-[10px]">JPG o PNG del ejemplar en Huancayo</span>
                     </div>
                   )}
-                </div>
+                </label>
 
                 <input
                   type="text"
