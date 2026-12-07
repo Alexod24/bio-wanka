@@ -2,9 +2,9 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { 
-  Sprout, 
-  ArrowRight, 
+import {
+  Sprout,
+  ArrowRight,
   QrCode,
   Compass,
   Award,
@@ -413,29 +413,27 @@ export const LandingClean: React.FC = () => {
 
   return (
     <div
-      className={`min-h-screen flex flex-col font-sans antialiased ${
-        isDark
-          ? "bg-[#09090B] text-white selection:bg-emerald-400 selection:text-[#09090B]"
-          : "bg-white text-[#18181A] selection:bg-[#1E4D2B] selection:text-white"
-      }`}
+      className={`min-h-screen flex flex-col font-sans antialiased ${isDark
+        ? "bg-[#09090B] text-white selection:bg-emerald-400 selection:text-[#09090B]"
+        : "bg-white text-[#18181A] selection:bg-[#1E4D2B] selection:text-white"
+        }`}
     >
-      
+
       {/* ============================================================ */}
       {/* 1. TOP EDITORIAL NAVBAR CON TOGGLE OSCURO / CLARO            */}
       {/* ============================================================ */}
       <header
-        className={`w-full sticky top-0 z-50 transition-all duration-300 ${
-          isDark
-            ? isScrolled
-              ? "py-3 px-4 sm:px-8 bg-[#09090B]/85 backdrop-blur-xl border-b border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.5)]"
-              : "py-5 px-5 sm:px-10 lg:px-16 bg-[#09090B]/70 backdrop-blur-md border-b border-white/5"
-            : isScrolled
+        className={`w-full sticky top-0 z-50 transition-all duration-300 ${isDark
+          ? isScrolled
+            ? "py-3 px-4 sm:px-8 bg-[#09090B]/85 backdrop-blur-xl border-b border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.5)]"
+            : "py-5 px-5 sm:px-10 lg:px-16 bg-[#09090B]/70 backdrop-blur-md border-b border-white/5"
+          : isScrolled
             ? "py-3 px-4 sm:px-8 bg-white/85 backdrop-blur-xl shadow-[0_8px_30px_rgb(0,0,0,0.06)] border-b border-slate-200/70"
             : "py-5 px-5 sm:px-10 lg:px-16 bg-white/95 backdrop-blur-md border-b border-slate-100/80"
-        }`}
+          }`}
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
-          
+
           {/* Left: Wordmark mixing clean sans + italic editorial serif ("artfolio" style) */}
           <a
             href="#inicio"
@@ -443,9 +441,8 @@ export const LandingClean: React.FC = () => {
             className="flex items-center gap-2.5 group cursor-pointer shrink-0"
           >
             <div
-              className={`w-8 h-8 rounded-xl flex items-center justify-center transition-transform group-hover:scale-105 ${
-                isDark ? "bg-white/10 border border-white/15" : "bg-[#18181A]"
-              }`}
+              className={`w-8 h-8 rounded-xl flex items-center justify-center transition-transform group-hover:scale-105 ${isDark ? "bg-white/10 border border-white/15" : "bg-[#18181A]"
+                }`}
             >
               <Sprout className={`w-4 h-4 ${isDark ? "text-emerald-400" : "text-[#F4EFE0]"}`} />
             </div>
@@ -459,11 +456,10 @@ export const LandingClean: React.FC = () => {
 
           {/* Center: Floating Glassmorphic Pill Navigation */}
           <nav
-            className={`hidden md:flex items-center gap-1 p-1.5 rounded-full border transition-colors ${
-              isDark
-                ? "bg-white/[0.04] border-white/10 backdrop-blur-md"
-                : "bg-slate-100/80 border-slate-200/60"
-            }`}
+            className={`hidden md:flex items-center gap-1 p-1.5 rounded-full border transition-colors ${isDark
+              ? "bg-white/[0.04] border-white/10 backdrop-blur-md"
+              : "bg-slate-100/80 border-slate-200/60"
+              }`}
           >
             {[
               { id: "inicio", label: "Inicio" },
@@ -479,15 +475,14 @@ export const LandingClean: React.FC = () => {
                   key={item.id}
                   href={`#${item.id}`}
                   onClick={(e) => scrollToSection(e, item.id)}
-                  className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 cursor-pointer ${
-                    active
-                      ? isDark
-                        ? "bg-white text-[#09090B] shadow-xs"
-                        : "bg-[#18181A] text-white shadow-xs"
-                      : isDark
+                  className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 cursor-pointer ${active
+                    ? isDark
+                      ? "bg-white text-[#09090B] shadow-xs"
+                      : "bg-[#18181A] text-white shadow-xs"
+                    : isDark
                       ? "text-zinc-400 hover:text-white hover:bg-white/5"
                       : "text-slate-500 hover:text-[#18181A] hover:bg-white/60"
-                  }`}
+                    }`}
                 >
                   {item.label}
                 </a>
@@ -495,11 +490,10 @@ export const LandingClean: React.FC = () => {
             })}
             <Link
               href="/explora"
-              className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-200 ${
-                isDark
-                  ? "text-emerald-300 hover:bg-emerald-500/15"
-                  : "text-[#1D5B34] hover:bg-[#DFF5E3]/70"
-              }`}
+              className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-200 ${isDark
+                ? "text-emerald-300 hover:bg-emerald-500/15"
+                : "text-[#1D5B34] hover:bg-[#DFF5E3]/70"
+                }`}
             >
               Dashboard
             </Link>
@@ -507,7 +501,7 @@ export const LandingClean: React.FC = () => {
 
           {/* Right: Theme Switcher (Dark/Light) + Auth CTAs + Mobile Hamburger */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-            
+
             {/* Magic UI Animated Theme Toggler */}
             <AnimatedThemeToggler
               theme={theme}
@@ -519,21 +513,19 @@ export const LandingClean: React.FC = () => {
               duration={550}
               aria-label={isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
               title={isDark ? "Cambiar a Modo Claro" : "Cambiar a Modo Oscuro"}
-              className={`h-9 w-9 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
-                isDark
-                  ? "bg-white/[0.06] hover:bg-white/15 border-white/15 text-amber-300"
-                  : "bg-slate-100 hover:bg-slate-200 border-slate-200 text-[#18181A]"
-              }`}
+              className={`h-9 w-9 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${isDark
+                ? "bg-white/[0.06] hover:bg-white/15 border-white/15 text-amber-300"
+                : "bg-slate-100 hover:bg-slate-200 border-slate-200 text-[#18181A]"
+                }`}
             />
 
             {mounted && isAuthenticated ? (
               <Link
                 href="/explora"
-                className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full text-xs font-bold tracking-tight transition-all active:scale-95 ${
-                  isDark
-                    ? "bg-white text-[#09090B] hover:bg-zinc-200"
-                    : "bg-[#18181A] text-white hover:bg-zinc-800"
-                }`}
+                className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full text-xs font-bold tracking-tight transition-all active:scale-95 ${isDark
+                  ? "bg-white text-[#09090B] hover:bg-zinc-200"
+                  : "bg-[#18181A] text-white hover:bg-zinc-800"
+                  }`}
               >
                 <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
                 <span>Dashboard ({stats.points} pts)</span>
@@ -542,19 +534,17 @@ export const LandingClean: React.FC = () => {
               <>
                 <Link
                   href="/login"
-                  className={`hidden sm:inline-block text-xs font-semibold px-3 py-2 transition-colors ${
-                    isDark ? "text-zinc-300 hover:text-white" : "text-slate-600 hover:text-[#18181A]"
-                  }`}
+                  className={`hidden sm:inline-block text-xs font-semibold px-3 py-2 transition-colors ${isDark ? "text-zinc-300 hover:text-white" : "text-slate-600 hover:text-[#18181A]"
+                    }`}
                 >
                   Iniciar sesión
                 </Link>
                 <Link
                   href="/explora"
-                  className={`inline-flex items-center justify-center px-4 sm:px-5 py-2 rounded-full text-xs font-bold tracking-tight transition-all active:scale-95 ${
-                    isDark
-                      ? "bg-white text-[#09090B] hover:bg-zinc-200"
-                      : "bg-[#18181A] text-white hover:bg-zinc-800"
-                  }`}
+                  className={`inline-flex items-center justify-center px-4 sm:px-5 py-2 rounded-full text-xs font-bold tracking-tight transition-all active:scale-95 ${isDark
+                    ? "bg-white text-[#09090B] hover:bg-zinc-200"
+                    : "bg-[#18181A] text-white hover:bg-zinc-800"
+                    }`}
                 >
                   Comenzar
                 </Link>
@@ -565,9 +555,8 @@ export const LandingClean: React.FC = () => {
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label="Abrir menú de navegación"
-              className={`md:hidden w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
-                isDark ? "bg-white/10 text-white hover:bg-white/20" : "bg-slate-100 text-[#18181A] hover:bg-slate-200"
-              }`}
+              className={`md:hidden w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${isDark ? "bg-white/10 text-white hover:bg-white/20" : "bg-slate-100 text-[#18181A] hover:bg-slate-200"
+                }`}
             >
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
@@ -577,14 +566,12 @@ export const LandingClean: React.FC = () => {
 
         {/* Mobile Sliding Drawer Menu */}
         <div
-          className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${
-            mobileMenuOpen ? "max-h-96 opacity-100 pt-4 pb-2" : "max-h-0 opacity-0"
-          }`}
+          className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${mobileMenuOpen ? "max-h-96 opacity-100 pt-4 pb-2" : "max-h-0 opacity-0"
+            }`}
         >
           <div
-            className={`flex flex-col gap-1.5 p-3 rounded-3xl border ${
-              isDark ? "bg-[#121215] border-white/10" : "bg-slate-50 border-slate-200/80"
-            }`}
+            className={`flex flex-col gap-1.5 p-3 rounded-3xl border ${isDark ? "bg-[#121215] border-white/10" : "bg-slate-50 border-slate-200/80"
+              }`}
           >
             {[
               { id: "inicio", label: "Inicio" },
@@ -598,15 +585,14 @@ export const LandingClean: React.FC = () => {
                 key={item.id}
                 href={`#${item.id}`}
                 onClick={(e) => scrollToSection(e, item.id)}
-                className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-colors ${
-                  activeNav === item.id
-                    ? isDark
-                      ? "bg-white text-[#09090B]"
-                      : "bg-[#18181A] text-white"
-                    : isDark
+                className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-colors ${activeNav === item.id
+                  ? isDark
+                    ? "bg-white text-[#09090B]"
+                    : "bg-[#18181A] text-white"
+                  : isDark
                     ? "text-zinc-400 hover:bg-white/5 hover:text-white"
                     : "text-slate-600 hover:bg-slate-200/60"
-                }`}
+                  }`}
               >
                 {item.label}
               </a>
@@ -616,9 +602,8 @@ export const LandingClean: React.FC = () => {
               <Link
                 href="/login"
                 onClick={() => setMobileMenuOpen(false)}
-                className={`flex-1 text-center py-2.5 rounded-full border text-xs font-bold ${
-                  isDark ? "border-white/20 text-white" : "border-slate-300 text-[#18181A]"
-                }`}
+                className={`flex-1 text-center py-2.5 rounded-full border text-xs font-bold ${isDark ? "border-white/20 text-white" : "border-slate-300 text-[#18181A]"
+                  }`}
               >
                 Iniciar sesión
               </Link>
@@ -675,11 +660,10 @@ export const LandingClean: React.FC = () => {
           {/* 2. HERO SECTION ("Built for the thinkers" / FLORA MANTARO)   */}
           {/* ============================================================ */}
           <section
-            className={`relative w-full overflow-hidden flex flex-col justify-between ${
-              isDark
-                ? "min-h-[84vh] bg-[#09090B] text-white"
-                : "min-h-[80vh] bg-white text-[#18181A]"
-            }`}
+            className={`relative w-full overflow-hidden flex flex-col justify-between ${isDark
+              ? "min-h-[84vh] bg-[#09090B] text-white"
+              : "min-h-[80vh] bg-white text-[#18181A]"
+              }`}
           >
             {/* Background Artwork Layer (Identical structure in Dark & Light modes) */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -703,9 +687,8 @@ export const LandingClean: React.FC = () => {
             {/* Center Editorial Headline + Glowing Pill */}
             <div className="relative z-10 max-w-4xl mx-auto px-4 pt-16 sm:pt-24 pb-8 text-center flex flex-col items-center my-auto">
               <h1
-                className={`text-4xl sm:text-6xl md:text-[4.25rem] font-semibold tracking-tight leading-[1.08] mb-4 animate-bio-fade-up ${
-                  isDark ? "text-white" : "text-[#18181A]"
-                }`}
+                className={`text-4xl sm:text-6xl md:text-[4.25rem] font-semibold tracking-tight leading-[1.08] mb-4 animate-bio-fade-up ${isDark ? "text-white" : "text-[#18181A]"
+                  }`}
               >
                 Resc
                 <span className="font-editorial italic font-normal">a</span>
@@ -715,16 +698,14 @@ export const LandingClean: React.FC = () => {
               {/* Glowing Pill Container ("thinkers" style) */}
               <div
                 style={{ animationDelay: "120ms" }}
-                className={`inline-flex items-center justify-center rounded-full px-5 sm:px-12 py-2 sm:py-3 border backdrop-blur-md transition-all max-w-full animate-bio-fade-up animate-bio-float-slow ${
-                  isDark
-                    ? "border-white/25 bg-white/[0.04] shadow-[0_0_50px_rgba(255,255,255,0.12),inset_0_-1px_12px_rgba(255,255,255,0.18)]"
-                    : "border-[#1D5B34]/25 bg-white/80 shadow-[0_12px_40px_rgba(29,91,52,0.12)]"
-                }`}
+                className={`inline-flex items-center justify-center rounded-full px-5 sm:px-12 py-2 sm:py-3 border backdrop-blur-md transition-all max-w-full animate-bio-fade-up animate-bio-float-slow ${isDark
+                  ? "border-white/25 bg-white/[0.04] shadow-[0_0_50px_rgba(255,255,255,0.12),inset_0_-1px_12px_rgba(255,255,255,0.18)]"
+                  : "border-[#1D5B34]/25 bg-white/80 shadow-[0_12px_40px_rgba(29,91,52,0.12)]"
+                  }`}
               >
                 <span
-                  className={`font-editorial text-[1.95rem] sm:text-6xl md:text-[4.25rem] leading-none tracking-tight ${
-                    isDark ? "text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.35)]" : "text-[#1D5B34]"
-                  }`}
+                  className={`font-editorial text-[1.95rem] sm:text-6xl md:text-[4.25rem] leading-none tracking-tight ${isDark ? "text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.35)]" : "text-[#1D5B34]"
+                    }`}
                 >
                   Valle del <span className="italic">Mantaro</span>
                 </span>
@@ -732,9 +713,8 @@ export const LandingClean: React.FC = () => {
 
               <p
                 style={{ animationDelay: "220ms" }}
-                className={`text-xs sm:text-sm max-w-md mt-5 leading-relaxed animate-bio-fade-up ${
-                  isDark ? "text-zinc-300/90" : "text-slate-600"
-                }`}
+                className={`text-xs sm:text-sm max-w-md mt-5 leading-relaxed animate-bio-fade-up ${isDark ? "text-zinc-300/90" : "text-slate-600"
+                  }`}
               >
                 Ciencia ciudadana, mapa satelital y juegos 2D para proteger la flora nativa de Huancayo.
               </p>
@@ -750,11 +730,10 @@ export const LandingClean: React.FC = () => {
                 <div className="pointer-events-none absolute -inset-2 rounded-full bg-gradient-to-r from-emerald-400/40 via-sky-300/40 to-purple-400/40 blur-xl opacity-80 group-hover:opacity-100 transition-opacity animate-bio-pulse-glow" />
                 <Link
                   href="/explora"
-                  className={`relative inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full text-xs sm:text-sm font-bold tracking-tight backdrop-blur-xl transition-all group-hover:scale-[1.03] active:scale-95 shadow-2xl ${
-                    isDark
-                      ? "bg-white/85 hover:bg-white text-[#09090B] border border-white"
-                      : "bg-[#18181A] hover:bg-zinc-800 text-white border border-[#18181A]"
-                  }`}
+                  className={`relative inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full text-xs sm:text-sm font-bold tracking-tight backdrop-blur-xl transition-all group-hover:scale-[1.03] active:scale-95 shadow-2xl ${isDark
+                    ? "bg-white/85 hover:bg-white text-[#09090B] border border-white"
+                    : "bg-[#18181A] hover:bg-zinc-800 text-white border border-[#18181A]"
+                    }`}
                 >
                   <span>Explorar la flora ahora</span>
                   <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
@@ -762,11 +741,10 @@ export const LandingClean: React.FC = () => {
               </div>
 
               <span
-                className={`text-[11px] font-semibold px-3.5 py-1 rounded-full backdrop-blur-xs ${
-                  isDark
-                    ? "text-zinc-200 bg-black/30"
-                    : "text-[#18181A] bg-white/75 border border-white/60 shadow-2xs"
-                }`}
+                className={`text-[11px] font-semibold px-3.5 py-1 rounded-full backdrop-blur-xs ${isDark
+                  ? "text-zinc-200 bg-black/30"
+                  : "text-[#18181A] bg-white/75 border border-white/60 shadow-2xs"
+                  }`}
               >
                 Cada especie registrada protege un ecosistema vivo en Huancayo
               </span>
@@ -778,18 +756,16 @@ export const LandingClean: React.FC = () => {
           {/* ============================================================ */}
           <section
             id="aprende"
-            className={`w-full py-16 sm:py-20 px-4 sm:px-8 border-y ${
-              isDark ? "bg-[#0D0D10] border-white/10" : "bg-[#FAFAFA] border-slate-100"
-            }`}
+            className={`w-full py-16 sm:py-20 px-4 sm:px-8 border-y ${isDark ? "bg-[#0D0D10] border-white/10" : "bg-[#FAFAFA] border-slate-100"
+              }`}
           >
             <RevealSection className="max-w-6xl mx-auto">
               <div className="max-w-2xl mx-auto text-center mb-12 sm:mb-14">
                 <span
-                  className={`text-[11px] font-bold uppercase tracking-widest px-3.5 py-1.5 rounded-full ${
-                    isDark
-                      ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/20"
-                      : "bg-[#DFF5E3] text-[#1D5B34]"
-                  }`}
+                  className={`text-[11px] font-bold uppercase tracking-widest px-3.5 py-1.5 rounded-full ${isDark
+                    ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/20"
+                    : "bg-[#DFF5E3] text-[#1D5B34]"
+                    }`}
                 >
                   La Solución BioWanka
                 </span>
@@ -839,15 +815,13 @@ export const LandingClean: React.FC = () => {
                   return (
                     <div
                       key={i}
-                      className={`rounded-[2rem] p-7 flex flex-col justify-between min-h-[250px] transition-transform hover:-translate-y-1 ${
-                        isDark ? card.darkBg : card.lightBg
-                      }`}
+                      className={`rounded-[2rem] p-7 flex flex-col justify-between min-h-[250px] transition-transform hover:-translate-y-1 ${isDark ? card.darkBg : card.lightBg
+                        }`}
                     >
                       <div>
                         <div
-                          className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-5 ${
-                            isDark ? "bg-white/10" : "bg-white shadow-xs"
-                          }`}
+                          className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-5 ${isDark ? "bg-white/10" : "bg-white shadow-xs"
+                            }`}
                         >
                           <Icon className={`w-6 h-6 ${card.accent}`} />
                         </div>
@@ -885,7 +859,7 @@ export const LandingClean: React.FC = () => {
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/55" />
 
             <div className="relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-10 py-14 sm:py-16 flex-1 flex flex-col justify-between">
-              
+
               {/* Top Section Eyebrow */}
               <div className="flex items-center justify-between mb-6">
                 <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-emerald-300">
@@ -898,7 +872,7 @@ export const LandingClean: React.FC = () => {
 
               {/* Main 12-Col Split: Left Active Species Info | Right Vertical Cards Carousel */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-auto">
-                
+
                 {/* Left Column: Active Species Showcase */}
                 <div className="lg:col-span-5 flex flex-col items-start">
                   <div className="w-8 h-[2px] bg-white/80 mb-3" />
@@ -938,9 +912,8 @@ export const LandingClean: React.FC = () => {
                         key={item.id}
                         type="button"
                         onClick={() => setSpeciesIdx(cardIndex)}
-                        className={`group relative w-full aspect-3/4 rounded-2xl overflow-hidden border border-white/20 hover:border-emerald-400 shadow-2xl transition-all duration-300 hover:-translate-y-2 text-left cursor-pointer ${
-                          idx === 2 ? "hidden sm:block" : ""
-                        }`}
+                        className={`group relative w-full aspect-3/4 rounded-2xl overflow-hidden border border-white/20 hover:border-emerald-400 shadow-2xl transition-all duration-300 hover:-translate-y-2 text-left cursor-pointer ${idx === 2 ? "hidden sm:block" : ""
+                          }`}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -1017,19 +990,17 @@ export const LandingClean: React.FC = () => {
           {/* ============================================================ */}
           <section
             id="seccion-juega"
-            className={`w-full py-16 sm:py-20 px-4 sm:px-8 border-y ${
-              isDark ? "bg-[#0D0D10] border-white/10" : "bg-[#FAFAFA] border-slate-100"
-            }`}
+            className={`w-full py-16 sm:py-20 px-4 sm:px-8 border-y ${isDark ? "bg-[#0D0D10] border-white/10" : "bg-[#FAFAFA] border-slate-100"
+              }`}
           >
             <RevealSection className="max-w-6xl mx-auto">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
                 <div>
                   <span
-                    className={`text-[11px] font-bold uppercase tracking-widest px-3.5 py-1.5 rounded-full ${
-                      isDark
-                        ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/20"
-                        : "bg-[#DFF5E3] text-[#1D5B34]"
-                    }`}
+                    className={`text-[11px] font-bold uppercase tracking-widest px-3.5 py-1.5 rounded-full ${isDark
+                      ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/20"
+                      : "bg-[#DFF5E3] text-[#1D5B34]"
+                      }`}
                   >
                     Educación Gamificada · 2D & Quests
                   </span>
@@ -1047,11 +1018,10 @@ export const LandingClean: React.FC = () => {
 
                 <Link
                   href="/explora"
-                  className={`inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-bold transition-all active:scale-95 shrink-0 ${
-                    isDark
-                      ? "bg-white text-[#09090B] hover:bg-zinc-200"
-                      : "bg-[#18181A] text-white hover:bg-zinc-800"
-                  }`}
+                  className={`inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-bold transition-all active:scale-95 shrink-0 ${isDark
+                    ? "bg-white text-[#09090B] hover:bg-zinc-200"
+                    : "bg-[#18181A] text-white hover:bg-zinc-800"
+                    }`}
                 >
                   <span>Abrir consola de juegos</span>
                   <ArrowRight className="w-4 h-4" />
@@ -1060,11 +1030,10 @@ export const LandingClean: React.FC = () => {
 
               {/* Featured 2D Game Interactive Showcase Banner */}
               <div
-                className={`group relative rounded-[2.25rem] overflow-hidden border mb-8 transition-all duration-500 shadow-2xl ${
-                  isDark
-                    ? "border-white/15 bg-zinc-900/90"
-                    : "border-slate-200 bg-white"
-                }`}
+                className={`group relative rounded-[2.25rem] overflow-hidden border mb-8 transition-all duration-500 shadow-2xl ${isDark
+                  ? "border-white/15 bg-zinc-900/90"
+                  : "border-slate-200 bg-white"
+                  }`}
               >
                 <div className="relative aspect-16/9 sm:aspect-21/9 w-full overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1124,20 +1093,18 @@ export const LandingClean: React.FC = () => {
                     <div
                       key={idx}
                       onClick={() => setSelectedGameIdx(idx)}
-                      className={`group relative rounded-[2rem] border p-6 sm:p-7 flex flex-col justify-between overflow-hidden transition-all duration-300 cursor-pointer ${
-                        isSelected
-                          ? isDark
-                            ? "bg-white/[0.07] border-emerald-400/60 shadow-[0_0_30px_rgba(52,211,153,0.12)] -translate-y-1"
-                            : "bg-white border-emerald-500 shadow-xl -translate-y-1"
-                          : isDark
+                      className={`group relative rounded-[2rem] border p-6 sm:p-7 flex flex-col justify-between overflow-hidden transition-all duration-300 cursor-pointer ${isSelected
+                        ? isDark
+                          ? "bg-white/[0.07] border-emerald-400/60 shadow-[0_0_30px_rgba(52,211,153,0.12)] -translate-y-1"
+                          : "bg-white border-emerald-500 shadow-xl -translate-y-1"
+                        : isDark
                           ? "bg-white/[0.02] border-white/10 hover:border-white/25"
                           : "bg-white border-slate-200/90 hover:border-slate-300 hover:shadow-md"
-                      }`}
+                        }`}
                     >
                       <div
-                        className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${item.glow} ${
-                          isSelected ? "opacity-100" : "opacity-40 group-hover:opacity-80"
-                        } transition-opacity`}
+                        className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${item.glow} ${isSelected ? "opacity-100" : "opacity-40 group-hover:opacity-80"
+                          } transition-opacity`}
                       />
 
                       <div className="relative z-10">
@@ -1146,9 +1113,8 @@ export const LandingClean: React.FC = () => {
                             {item.badge}
                           </span>
                           <span
-                            className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold ${
-                              isDark ? "bg-white/10 text-white" : "bg-slate-100 text-[#18181A]"
-                            }`}
+                            className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold ${isDark ? "bg-white/10 text-white" : "bg-slate-100 text-[#18181A]"
+                              }`}
                           >
                             {item.pts}
                           </span>
@@ -1167,9 +1133,8 @@ export const LandingClean: React.FC = () => {
                       </div>
 
                       <div
-                        className={`relative z-10 pt-4 border-t flex items-center justify-between text-xs font-bold ${
-                          isDark ? "border-white/10 text-zinc-300" : "border-slate-100 text-[#18181A]"
-                        }`}
+                        className={`relative z-10 pt-4 border-t flex items-center justify-between text-xs font-bold ${isDark ? "border-white/10 text-zinc-300" : "border-slate-100 text-[#18181A]"
+                          }`}
                       >
                         <span className="opacity-75">{item.controls}</span>
                         <Link
@@ -1193,12 +1158,11 @@ export const LandingClean: React.FC = () => {
           {/* ============================================================ */}
           <section
             id="comunidad-guardianes"
-            className={`w-full relative overflow-hidden py-20 sm:py-28 px-4 sm:px-8 ${
-              isDark ? "bg-[#09090B] text-white" : "bg-[#FAF9F5] text-[#18181A]"
-            }`}
+            className={`w-full relative overflow-hidden py-20 sm:py-28 px-4 sm:px-8 ${isDark ? "bg-[#09090B] text-white" : "bg-[#FAF9F5] text-[#18181A]"
+              }`}
           >
             <RevealSection className="max-w-6xl mx-auto flex flex-col items-center text-center">
-              
+
               {/* Top Heading */}
               <span className="text-xs font-bold uppercase tracking-widest text-emerald-500 mb-2">
                 Nuestro Equipo Fundador · BioWanka
@@ -1214,9 +1178,8 @@ export const LandingClean: React.FC = () => {
               <div className="sm:hidden w-full mb-6">
                 <div
                   aria-hidden="true"
-                  className={`font-heading font-black tracking-tighter leading-[0.85] text-center mb-4 select-none ${
-                    isDark ? "text-zinc-800/80" : "text-stone-300/80"
-                  }`}
+                  className={`font-heading font-black tracking-tighter leading-[0.85] text-center mb-4 select-none ${isDark ? "text-zinc-800/80" : "text-stone-300/80"
+                    }`}
                 >
                   <span className="text-5xl">Bio Wanka</span>
                 </div>
@@ -1224,15 +1187,14 @@ export const LandingClean: React.FC = () => {
                   {[
                     { name: "Integrante 01", role: "Exploración", avatar: "/assets/team-4.jpg", grad: "from-emerald-500 to-teal-700" },
                     { name: "Integrante 02", role: "Botánica", avatar: "/assets/team-3.jpg", grad: "from-amber-400 to-orange-600" },
-                    { name: "Integrante 03", role: "Fundadora", avatar: "/assets/team-2.jpg", grad: "from-orange-500 to-rose-600" },
-                    { name: "Integrante 04", role: "Desarrollo 2D", avatar: "/assets/team-1.jpg", grad: "from-rose-500 to-amber-500" },
-                    { name: "Integrante 05", role: "Educación ODS", avatar: "/assets/team-5.png", grad: "from-purple-500 to-indigo-700" },
+                    { name: "Integrante 03", role: "Coordinadora", avatar: "/assets/team-2.jpg", grad: "from-orange-500 to-rose-600" },
+                    { name: "Integrante 04", role: "Programador", avatar: "/assets/team-1.jpg", grad: "from-rose-500 to-amber-500" },
+                    { name: "Integrante 05", role: "Docente", avatar: "/assets/team-5.png", grad: "from-purple-500 to-indigo-700" },
                   ].map((m, idx) => (
                     <div
                       key={idx}
-                      className={`rounded-2xl overflow-hidden bg-gradient-to-br ${m.grad} p-1 shadow-lg border border-white/25 ${
-                        idx === 4 ? "col-span-2 w-1/2 mx-auto" : ""
-                      }`}
+                      className={`rounded-2xl overflow-hidden bg-gradient-to-br ${m.grad} p-1 shadow-lg border border-white/25 ${idx === 4 ? "col-span-2 w-1/2 mx-auto" : ""
+                        }`}
                     >
                       <div className="aspect-square rounded-xl overflow-hidden relative bg-zinc-900">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1249,13 +1211,12 @@ export const LandingClean: React.FC = () => {
 
               {/* Desktop Giant "Bio Wanka" Typography + 5 Floating Real Photo Cards (sm+) */}
               <div className="hidden sm:flex relative w-full max-w-5xl mx-auto py-14 flex-col items-center justify-center select-none">
-                
+
                 {/* Giant Background Text: Bio / Wanka */}
                 <div
                   aria-hidden="true"
-                  className={`pointer-events-none font-heading font-black tracking-tighter leading-[0.82] text-center ${
-                    isDark ? "text-zinc-800/75" : "text-stone-300/80"
-                  }`}
+                  className={`pointer-events-none font-heading font-black tracking-tighter leading-[0.82] text-center ${isDark ? "text-zinc-800/75" : "text-stone-300/80"
+                    }`}
                 >
                   <span className="block text-[6.5rem] sm:text-[11rem] md:text-[14rem]">
                     Bio
@@ -1343,11 +1304,10 @@ export const LandingClean: React.FC = () => {
                   setActiveNav("comunidad-guardianes");
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className={`inline-flex items-center gap-2 px-7 py-3 rounded-full text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-md ${
-                  isDark
-                    ? "bg-white text-[#09090B] hover:bg-zinc-200"
-                    : "bg-[#18181A] text-white hover:bg-zinc-800"
-                }`}
+                className={`inline-flex items-center gap-2 px-7 py-3 rounded-full text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-md ${isDark
+                  ? "bg-white text-[#09090B] hover:bg-zinc-200"
+                  : "bg-[#18181A] text-white hover:bg-zinc-800"
+                  }`}
               >
                 <span>Ver Top Rangos de la Comunidad</span>
                 <ArrowRight className="w-4 h-4" />
@@ -1432,9 +1392,8 @@ export const LandingClean: React.FC = () => {
           {/* 5C. VIDEO DEMO + 3 FROSTED STAT CARDS (Full-Width, Sin Caja) */}
           {/* ============================================================ */}
           <section
-            className={`w-full relative overflow-hidden py-16 sm:py-24 px-4 sm:px-8 ${
-              isDark ? "bg-[#09090B] text-white" : "bg-[#0A130D] text-white"
-            }`}
+            className={`w-full relative overflow-hidden py-16 sm:py-24 px-4 sm:px-8 ${isDark ? "bg-[#09090B] text-white" : "bg-[#0A130D] text-white"
+              }`}
           >
             {/* Full-bleed subtle botanical dark background */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1444,108 +1403,107 @@ export const LandingClean: React.FC = () => {
               className="absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none select-none"
             />
             <div
-              className={`pointer-events-none absolute inset-0 bg-gradient-to-b ${
-                isDark
-                  ? "from-[#09090B] via-[#08120B]/70 to-[#09090B]"
-                  : "from-black/80 via-[#08120B]/75 to-black/85"
-              }`}
+              className={`pointer-events-none absolute inset-0 bg-gradient-to-b ${isDark
+                ? "from-[#09090B] via-[#08120B]/70 to-[#09090B]"
+                : "from-black/80 via-[#08120B]/75 to-black/85"
+                }`}
             />
 
             <div className="max-w-6xl mx-auto relative z-10">
-                {/* Top Header Row: Left Title + Right Description */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mb-8">
-                  <div className="lg:col-span-7">
-                    <h2 className="text-2xl sm:text-4xl font-bold tracking-tight leading-tight">
-                      Transformamos el cuidado de la{" "}
-                      <span className="font-editorial italic font-normal text-emerald-300">
-                        flora andina
-                      </span>{" "}
-                      en una experiencia viva
-                    </h2>
-                  </div>
-                  <div className="lg:col-span-5 lg:pt-1">
-                    <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
-                      Incluso la ciencia ciudadana merece herramientas modernas: combinamos mapas satelitales, validación offline en campo y simuladores 2D para las escuelas de Huancayo.
-                    </p>
-                  </div>
+              {/* Top Header Row: Left Title + Right Description */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mb-8">
+                <div className="lg:col-span-7">
+                  <h2 className="text-2xl sm:text-4xl font-bold tracking-tight leading-tight">
+                    Transformamos el cuidado de la{" "}
+                    <span className="font-editorial italic font-normal text-emerald-300">
+                      flora andina
+                    </span>{" "}
+                    en una experiencia viva
+                  </h2>
                 </div>
-
-                {/* Main Content Row: Left Video Card (8 cols) + Right 3 Frosted Stat Cards (4 cols) */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-                  
-                  {/* Left: Rounded YouTube Video Player (0cx-QpvABts) */}
-                  <div className="lg:col-span-8 group relative rounded-[1.75rem] overflow-hidden border border-white/15 bg-black aspect-16/9 lg:min-h-[340px] shadow-xl">
-                    {videoOpen ? (
-                      <iframe
-                        src="https://www.youtube.com/embed/0cx-QpvABts?autoplay=1&rel=0"
-                        title="Video BioWanka"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        allowFullScreen
-                        className="w-full h-full border-0"
-                      />
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setVideoOpen(true)}
-                        className="relative w-full h-full block cursor-pointer text-left"
-                        aria-label="Reproducir video de BioWanka en YouTube"
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src="https://img.youtube.com/vi/0cx-QpvABts/maxresdefault.jpg"
-                          onError={(e) => {
-                            e.currentTarget.src = "/assets/game-2d-preview.jpg";
-                          }}
-                          alt="Ver video demostrativo de BioWanka"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                        />
-                        <div className="absolute inset-0 bg-black/35 group-hover:bg-black/20 transition-colors" />
-
-                        {/* Centered Translucent Play Ring */}
-                        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-                          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-white/80 bg-white/15 backdrop-blur-md flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform">
-                            <Play className="w-7 h-7 sm:w-8 sm:h-8 text-white fill-white ml-1" />
-                          </div>
-                          <span className="text-[11px] font-bold uppercase tracking-widest text-white/90 bg-black/55 backdrop-blur-xs px-3.5 py-1 rounded-full">
-                            Reproducir Video · BioWanka
-                          </span>
-                        </div>
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Right: 3 Stacked Frosted Glass Stat Cards */}
-                  <div className="lg:col-span-4 flex flex-col justify-between gap-4">
-                    {[
-                      {
-                        value: "5+",
-                        label: "especies nativas clave mapeadas en Huancayo",
-                      },
-                      {
-                        value: "100%",
-                        label: "offline-first con GPS en vivo e IndexedDB",
-                      },
-                      {
-                        value: "ODS 15",
-                        label: "educación ambiental gamificada en 2D",
-                      },
-                    ].map((stat, idx) => (
-                      <div
-                        key={idx}
-                        className="flex-1 rounded-3xl border border-white/15 bg-white/[0.08] backdrop-blur-md px-6 py-5 flex items-center gap-4 hover:bg-white/[0.12] transition-colors"
-                      >
-                        <span className="text-2xl sm:text-3xl font-black font-heading text-white tracking-tight shrink-0">
-                          {stat.value}
-                        </span>
-                        <span className="text-xs sm:text-sm text-zinc-200 leading-snug">
-                          {stat.label}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-
+                <div className="lg:col-span-5 lg:pt-1">
+                  <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                    Incluso la ciencia ciudadana merece herramientas modernas: combinamos mapas satelitales, validación offline en campo y simuladores 2D para las escuelas de Huancayo.
+                  </p>
                 </div>
               </div>
+
+              {/* Main Content Row: Left Video Card (8 cols) + Right 3 Frosted Stat Cards (4 cols) */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+                {/* Left: Rounded YouTube Video Player (0cx-QpvABts) */}
+                <div className="lg:col-span-8 group relative rounded-[1.75rem] overflow-hidden border border-white/15 bg-black aspect-16/9 lg:min-h-[340px] shadow-xl">
+                  {videoOpen ? (
+                    <iframe
+                      src="https://www.youtube.com/embed/0cx-QpvABts?autoplay=1&rel=0"
+                      title="Video BioWanka"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                      className="w-full h-full border-0"
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setVideoOpen(true)}
+                      className="relative w-full h-full block cursor-pointer text-left"
+                      aria-label="Reproducir video de BioWanka en YouTube"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="https://img.youtube.com/vi/0cx-QpvABts/maxresdefault.jpg"
+                        onError={(e) => {
+                          e.currentTarget.src = "/assets/game-2d-preview.jpg";
+                        }}
+                        alt="Ver video demostrativo de BioWanka"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                      />
+                      <div className="absolute inset-0 bg-black/35 group-hover:bg-black/20 transition-colors" />
+
+                      {/* Centered Translucent Play Ring */}
+                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
+                        <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-white/80 bg-white/15 backdrop-blur-md flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform">
+                          <Play className="w-7 h-7 sm:w-8 sm:h-8 text-white fill-white ml-1" />
+                        </div>
+                        <span className="text-[11px] font-bold uppercase tracking-widest text-white/90 bg-black/55 backdrop-blur-xs px-3.5 py-1 rounded-full">
+                          Reproducir Video · BioWanka
+                        </span>
+                      </div>
+                    </button>
+                  )}
+                </div>
+
+                {/* Right: 3 Stacked Frosted Glass Stat Cards */}
+                <div className="lg:col-span-4 flex flex-col justify-between gap-4">
+                  {[
+                    {
+                      value: "5+",
+                      label: "especies nativas clave mapeadas en Huancayo",
+                    },
+                    {
+                      value: "100%",
+                      label: "offline-first con GPS en vivo e IndexedDB",
+                    },
+                    {
+                      value: "ODS 15",
+                      label: "educación ambiental gamificada en 2D",
+                    },
+                  ].map((stat, idx) => (
+                    <div
+                      key={idx}
+                      className="flex-1 rounded-3xl border border-white/15 bg-white/[0.08] backdrop-blur-md px-6 py-5 flex items-center gap-4 hover:bg-white/[0.12] transition-colors"
+                    >
+                      <span className="text-2xl sm:text-3xl font-black font-heading text-white tracking-tight shrink-0">
+                        {stat.value}
+                      </span>
+                      <span className="text-xs sm:text-sm text-zinc-200 leading-snug">
+                        {stat.label}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+              </div>
+            </div>
           </section>
 
           {/* ============================================================ */}
@@ -1553,11 +1511,10 @@ export const LandingClean: React.FC = () => {
           {/* ============================================================ */}
           <section id="resultados" className="w-full px-4 sm:px-8 pt-12 pb-16">
             <RevealSection
-              className={`max-w-6xl mx-auto relative rounded-[2.5rem] border overflow-hidden p-8 sm:p-14 lg:p-16 text-center flex flex-col items-center ${
-                isDark
-                  ? "bg-gradient-to-b from-emerald-950/55 via-[#0C120E] to-[#09090B] border-emerald-500/25 shadow-[0_0_80px_rgba(16,185,129,0.12)]"
-                  : "bg-gradient-to-b from-[#E7F7EB] via-[#F5FBF6] to-white border-emerald-200 shadow-xl"
-              }`}
+              className={`max-w-6xl mx-auto relative rounded-[2.5rem] border overflow-hidden p-8 sm:p-14 lg:p-16 text-center flex flex-col items-center ${isDark
+                ? "bg-gradient-to-b from-emerald-950/55 via-[#0C120E] to-[#09090B] border-emerald-500/25 shadow-[0_0_80px_rgba(16,185,129,0.12)]"
+                : "bg-gradient-to-b from-[#E7F7EB] via-[#F5FBF6] to-white border-emerald-200 shadow-xl"
+                }`}
             >
               {/* Subtle Ambient Emerald Glow */}
               <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[520px] h-[260px] rounded-full bg-emerald-400/20 blur-[100px]" />
@@ -1565,20 +1522,18 @@ export const LandingClean: React.FC = () => {
               <div className="relative z-10 flex flex-col items-center max-w-2xl">
                 <div className="flex flex-wrap items-center justify-center gap-2 mb-5">
                   <span
-                    className={`px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest border ${
-                      isDark
-                        ? "bg-emerald-500/15 border-emerald-400/30 text-emerald-300"
-                        : "bg-white border-emerald-200 text-[#1D5B34]"
-                    }`}
+                    className={`px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest border ${isDark
+                      ? "bg-emerald-500/15 border-emerald-400/30 text-emerald-300"
+                      : "bg-white border-emerald-200 text-[#1D5B34]"
+                      }`}
                   >
                     TransformAcción Local UC · Gran Final
                   </span>
                   <span
-                    className={`px-3.5 py-1 rounded-full text-[11px] font-bold border ${
-                      isDark
-                        ? "bg-white/5 border-white/10 text-zinc-300"
-                        : "bg-white border-slate-200 text-slate-600"
-                    }`}
+                    className={`px-3.5 py-1 rounded-full text-[11px] font-bold border ${isDark
+                      ? "bg-white/5 border-white/10 text-zinc-300"
+                      : "bg-white border-slate-200 text-slate-600"
+                      }`}
                   >
                     ODS 15 · ODS 13 · ODS 4
                   </span>
@@ -1611,11 +1566,10 @@ export const LandingClean: React.FC = () => {
                   </Link>
                   <Link
                     href="/login"
-                    className={`px-7 py-4 rounded-full text-xs sm:text-sm font-bold border transition-all active:scale-95 ${
-                      isDark
-                        ? "border-white/15 bg-white/[0.04] text-white hover:bg-white/10"
-                        : "border-slate-300 bg-white text-[#18181A] hover:bg-slate-50"
-                    }`}
+                    className={`px-7 py-4 rounded-full text-xs sm:text-sm font-bold border transition-all active:scale-95 ${isDark
+                      ? "border-white/15 bg-white/[0.04] text-white hover:bg-white/10"
+                      : "border-slate-300 bg-white text-[#18181A] hover:bg-slate-50"
+                      }`}
                   >
                     Acceso Escolar
                   </Link>
@@ -1646,21 +1600,19 @@ export const LandingClean: React.FC = () => {
       {/* 7. FOOTER EDITORIAL ESTRUCTURADO                             */}
       {/* ============================================================ */}
       <footer
-        className={`w-full border-t px-4 sm:px-8 pt-12 pb-10 mt-auto ${
-          isDark ? "border-white/10 bg-[#09090B]" : "border-slate-200 bg-slate-50/70"
-        }`}
+        className={`w-full border-t px-4 sm:px-8 pt-12 pb-10 mt-auto ${isDark ? "border-white/10 bg-[#09090B]" : "border-slate-200 bg-slate-50/70"
+          }`}
       >
         <div className="max-w-6xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-white/10">
-            
+
             {/* Brand & Mission (5 cols) */}
             <div className="md:col-span-5 flex flex-col justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2.5 mb-3">
                   <div
-                    className={`w-8 h-8 rounded-xl flex items-center justify-center ${
-                      isDark ? "bg-white/10 border border-white/15" : "bg-[#18181A]"
-                    }`}
+                    className={`w-8 h-8 rounded-xl flex items-center justify-center ${isDark ? "bg-white/10 border border-white/15" : "bg-[#18181A]"
+                      }`}
                   >
                     <Sprout className={`w-4 h-4 ${isDark ? "text-emerald-400" : "text-[#F4EFE0]"}`} />
                   </div>
@@ -1699,9 +1651,8 @@ export const LandingClean: React.FC = () => {
                       key={item.label}
                       href={item.href}
                       onClick={(e) => scrollToSection(e, item.href.slice(1))}
-                      className={`py-1 transition-colors ${
-                        isDark ? "text-zinc-300 hover:text-emerald-400" : "text-slate-600 hover:text-[#1D5B34]"
-                      }`}
+                      className={`py-1 transition-colors ${isDark ? "text-zinc-300 hover:text-emerald-400" : "text-slate-600 hover:text-[#1D5B34]"
+                        }`}
                     >
                       {item.label}
                     </a>
@@ -1709,9 +1660,8 @@ export const LandingClean: React.FC = () => {
                     <Link
                       key={item.label}
                       href={item.href}
-                      className={`py-1 transition-colors ${
-                        isDark ? "text-emerald-400 hover:text-emerald-300" : "text-[#1D5B34] hover:underline"
-                      }`}
+                      className={`py-1 transition-colors ${isDark ? "text-emerald-400 hover:text-emerald-300" : "text-[#1D5B34] hover:underline"
+                        }`}
                     >
                       {item.label}
                     </Link>
@@ -1736,18 +1686,16 @@ export const LandingClean: React.FC = () => {
                     value={newsletterEmail}
                     onChange={(e) => setNewsletterEmail(e.target.value)}
                     placeholder="Tu correo institucional"
-                    className={`flex-1 rounded-full px-4 py-2.5 text-xs border focus:outline-hidden ${
-                      isDark
-                        ? "bg-white/[0.04] border-white/15 text-white placeholder-zinc-500 focus:border-emerald-400"
-                        : "bg-white border-slate-200 text-[#18181A] placeholder-slate-400 focus:border-[#18181A]"
-                    }`}
+                    className={`flex-1 rounded-full px-4 py-2.5 text-xs border focus:outline-hidden ${isDark
+                      ? "bg-white/[0.04] border-white/15 text-white placeholder-zinc-500 focus:border-emerald-400"
+                      : "bg-white border-slate-200 text-[#18181A] placeholder-slate-400 focus:border-[#18181A]"
+                      }`}
                   />
                   <button
                     type="submit"
                     aria-label="Suscribirse"
-                    className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-transform active:scale-95 cursor-pointer ${
-                      isDark ? "bg-emerald-400 text-[#09090B]" : "bg-[#18181A] text-white"
-                    }`}
+                    className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-transform active:scale-95 cursor-pointer ${isDark ? "bg-emerald-400 text-[#09090B]" : "bg-[#18181A] text-white"
+                      }`}
                   >
                     <ArrowRight className="w-4 h-4" />
                   </button>
@@ -1764,7 +1712,7 @@ export const LandingClean: React.FC = () => {
 
           {/* Bottom Copyright Row */}
           <div className={`pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] ${isDark ? "text-zinc-500" : "text-slate-500"}`}>
-            <span>© 2026 BioWanka · Ciencia Ciudadana del Valle del Mantaro</span>
+            <span>© 2026 BioWanka · Ciencia Ciudadana del Valle del Mantaro creado con mucho cariño por Alex OD</span>
             <div className="flex items-center gap-4">
               <Link href="/explora" className="hover:text-emerald-400 transition-colors">
                 Mapa Satelital

@@ -116,11 +116,19 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
       });
     });
 
-    // Real-time continuous GPS tracking
+    // Real-time continuous GPS tracking (only auto-center avatar if within 30 km of Huancayo)
     const stopWatch = watchCurrentGPS(
       (pos) => {
-        setLiveGps(pos);
-        onLiveGpsChange?.(pos);
+        const distToHuancayo = getDistanceMeters(
+          pos.lat,
+          pos.lng,
+          -12.0651,
+          -75.2049
+        );
+        if (distToHuancayo <= 30000) {
+          setLiveGps(pos);
+          onLiveGpsChange?.(pos);
+        }
       },
       () => {
         // Silent fallback if user hasn't granted GPS yet; button still lets them retry
@@ -356,7 +364,10 @@ export const MapExplorer: React.FC<MapExplorerProps> = ({
 
       map.on("click", (e) => {
         if (!isMounted) return;
-        setTempPinCoord({ lat: e.latlng.lat, lng: e.latlng.lng });
+        const nextPos = { lat: e.latlng.lat, lng: e.latlng.lng };
+        setAvatarPos(nextPos);
+        onLiveGpsChange?.({ ...nextPos, accuracy: 15 });
+        setTempPinCoord(nextPos);
       });
 
       renderAllMarkers(L, markersGroup);
