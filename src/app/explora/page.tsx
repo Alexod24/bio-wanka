@@ -192,36 +192,37 @@ export default function ExploraPage() {
       <div className="flex-1 bg-white md:rounded-[2.5rem] shadow-2xl flex flex-col justify-between min-w-0 overflow-hidden min-h-screen md:min-h-[calc(100vh-2rem)]">
         
         {/* TOP HEADER BAR */}
-        <header className="w-full px-5 sm:px-8 lg:px-10 pt-5 pb-3.5 flex items-center justify-between gap-4 border-b border-slate-100">
+        <header className="w-full px-4 sm:px-8 lg:px-10 pt-4 sm:pt-5 pb-3.5 flex items-center justify-between gap-2.5 sm:gap-4 border-b border-slate-100">
           
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
             {/* Mobile Hamburger Button */}
             <button
               onClick={() => setMobileSidebarOpen(true)}
-              className="md:hidden w-10 h-10 rounded-2xl bg-slate-100 flex items-center justify-center text-[#18181A]"
+              className="md:hidden w-9 h-9 rounded-2xl bg-slate-100 flex items-center justify-center text-[#18181A] shrink-0"
+              aria-label="Abrir menú"
             >
-              <Menu className="w-5 h-5" />
+              <Menu className="w-4 h-4" />
             </button>
 
-            <div>
-              <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 mb-0.5">
+            <div className="min-w-0 flex-1">
+              <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-bold text-slate-400 mb-0.5">
                 <span>Ecosistemas</span>
                 <span>›</span>
                 <span className="text-slate-600">BioWanka Huancayo (BWK)</span>
               </div>
-              <h1 className="text-xl sm:text-2xl font-black font-heading tracking-tight text-[#18181A]">
-                {activeSection === "overview" && "BioWanka Huancayo (BWK)"}
-                {activeSection === "mapa" && "Mapa Satelital & Misiones de Campo"}
-                {activeSection === "estadisticas" && "Mis Progresos & Logros"}
-                {activeSection === "catalogo" && "Catálogo de Flora Nativa"}
-                {activeSection === "comunidad" && "Comunidad & Top Rangos"}
-                {activeSection === "juega" && "Juega y Aprende · Minijuegos"}
+              <h1 className="text-base sm:text-2xl font-black font-heading tracking-tight text-[#18181A] truncate">
+                {activeSection === "overview" && "BioWanka (BWK)"}
+                {activeSection === "mapa" && "Mapa & Misiones"}
+                {activeSection === "estadisticas" && "Mis Progresos"}
+                {activeSection === "catalogo" && "Catálogo Nativo"}
+                {activeSection === "comunidad" && "Comunidad & Rangos"}
+                {activeSection === "juega" && "Juega · Minijuegos"}
               </h1>
             </div>
           </div>
 
           {/* Right Header Controls: Search Circle, Bell Circle, User Pill */}
-          <div className="flex items-center gap-2.5 sm:gap-3.5 relative">
+          <div className="flex items-center gap-2 sm:gap-3.5 relative shrink-0">
             
             {/* Search Input */}
             <div className="relative hidden sm:flex items-center">
@@ -242,10 +243,10 @@ export default function ExploraPage() {
                   setShowNotifDropdown(!showNotifDropdown);
                   setShowUserDropdown(false);
                 }}
-                className="w-10 h-10 rounded-full bg-[#F4F6F9] hover:bg-slate-200/80 flex items-center justify-center text-[#18181A] transition-colors relative cursor-pointer"
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#F4F6F9] hover:bg-slate-200/80 flex items-center justify-center text-[#18181A] transition-colors relative cursor-pointer"
               >
                 <Bell className="w-4 h-4" />
-                <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white" />
+                <span className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white" />
               </button>
 
               {showNotifDropdown && (
@@ -289,9 +290,9 @@ export default function ExploraPage() {
                   setShowUserDropdown(!showUserDropdown);
                   setShowNotifDropdown(false);
                 }}
-                className="flex items-center gap-2.5 bg-[#F4F6F9] hover:bg-slate-200/80 rounded-full p-1 pr-3.5 transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 sm:gap-2.5 bg-[#F4F6F9] hover:bg-slate-200/80 rounded-full p-1 pr-2.5 sm:pr-3.5 transition-colors cursor-pointer"
               >
-                <div className="w-8 h-8 rounded-full overflow-hidden bg-[#D5E6FB] border border-white shadow-xs shrink-0">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full overflow-hidden bg-[#D5E6FB] border border-white shadow-xs shrink-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={currentUser?.avatarUrl || "/assets/avatar-geraldine.png"}
@@ -299,10 +300,10 @@ export default function ExploraPage() {
                     className="w-full h-full object-cover"
                   />
                 </div>
-                <span className="text-xs font-extrabold text-[#18181A] tracking-tight whitespace-nowrap">
+                <span className="text-[11px] sm:text-xs font-extrabold text-[#18181A] tracking-tight whitespace-nowrap max-w-[74px] sm:max-w-none truncate">
                   {currentUser?.name ? `${currentUser.name.split(" ")[0]} H.` : "Geraldine H."}
                 </span>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
+                <ChevronDown className="w-3.5 h-3.5 text-slate-500 shrink-0" />
               </button>
 
               {showUserDropdown && (
