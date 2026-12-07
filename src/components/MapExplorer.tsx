@@ -569,22 +569,22 @@ export const MapExplorer: React.FC = () => {
       <div ref={mapContainerRef} className="w-full h-full z-0" />
 
       {/* TOP-LEFT PILL: Estilo Card limpia de la referencia */}
-      <div className="absolute top-3.5 left-3.5 sm:top-4 sm:left-4 z-20 flex items-center gap-2.5 bg-white/95 backdrop-blur-md text-[#18181A] px-3.5 py-2 rounded-2xl border border-slate-200/80 shadow-md select-none">
-        <div className="w-7 h-7 rounded-xl bg-[#EAF2FF] flex items-center justify-center">
-          <MapPinIcon className="w-4 h-4 text-[#2563EB]" />
+      <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-20 flex items-center gap-2 bg-white/95 backdrop-blur-md text-[#18181A] px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl border border-slate-200/80 shadow-md select-none max-w-[calc(100%-6rem)] sm:max-w-none">
+        <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-xl bg-[#EAF2FF] flex items-center justify-center shrink-0">
+          <MapPinIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#2563EB]" />
         </div>
-        <div className="flex flex-col">
-          <span className="font-extrabold font-heading text-xs sm:text-sm tracking-tight leading-tight text-[#18181A]">
+        <div className="flex flex-col min-w-0">
+          <span className="font-extrabold font-heading text-xs sm:text-sm tracking-tight leading-tight text-[#18181A] truncate">
             Huancayo · Valle del Mantaro
           </span>
-          <span className="text-[10px] text-slate-500 font-semibold leading-tight hidden xs:inline">
+          <span className="text-[10px] text-slate-500 font-semibold leading-tight hidden sm:inline">
             Exploración satelital en vivo
           </span>
         </div>
       </div>
 
-      {/* TOP-RIGHT CONTROLS: Capas & Brújula */}
-      <div className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 z-20 flex items-center gap-1.5 sm:gap-2">
+      {/* TOP-RIGHT CONTROLS: Capas & GPS (Stacked cleanly below title on mobile to prevent overlap) */}
+      <div className="absolute top-14 left-3 sm:top-4 sm:left-auto sm:right-4 z-20 flex flex-wrap items-center gap-1.5 sm:gap-2 max-w-[calc(100%-1.5rem)]">
         <div className="bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200/80 shadow-md p-1 flex items-center gap-0.5 sm:gap-1">
           <button
             onClick={() => setMapType("google_hybrid")}
@@ -649,8 +649,8 @@ export const MapExplorer: React.FC = () => {
         </button>
       </div>
 
-      {/* LEFT CONTROLS: Zoom */}
-      <div className="absolute top-18 sm:top-20 left-3.5 sm:left-4 z-20 flex flex-col gap-2">
+      {/* LEFT CONTROLS: Zoom (Below stacked mobile top bar) */}
+      <div className="absolute top-26 sm:top-20 left-3 sm:left-4 z-20 flex flex-col gap-2">
         <div className="flex flex-col gap-0.5 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200/80 shadow-md p-1">
           <button
             onClick={handleZoomIn}

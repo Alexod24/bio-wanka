@@ -713,14 +713,14 @@ export const LandingClean: React.FC = () => {
 
               {/* Glowing Pill Container ("thinkers" style) */}
               <div
-                className={`inline-flex items-center justify-center rounded-full px-8 sm:px-12 py-2 sm:py-3 border backdrop-blur-md transition-all ${
+                className={`inline-flex items-center justify-center rounded-full px-5 sm:px-12 py-2 sm:py-3 border backdrop-blur-md transition-all max-w-full ${
                   isDark
                     ? "border-white/25 bg-white/[0.04] shadow-[0_0_50px_rgba(255,255,255,0.12),inset_0_-1px_12px_rgba(255,255,255,0.18)]"
                     : "border-[#1D5B34]/25 bg-white/80 shadow-[0_12px_40px_rgba(29,91,52,0.12)]"
                 }`}
               >
                 <span
-                  className={`font-editorial text-4xl sm:text-6xl md:text-[4.25rem] leading-none tracking-tight ${
+                  className={`font-editorial text-[1.95rem] sm:text-6xl md:text-[4.25rem] leading-none tracking-tight ${
                     isDark ? "text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.35)]" : "text-[#1D5B34]"
                   }`}
                 >
@@ -922,9 +922,9 @@ export const LandingClean: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Right Column: 3 Full Vertical Portrait Cards (Zero Clipping) */}
-                <div className="lg:col-span-7 grid grid-cols-3 gap-3.5 sm:gap-4 pt-2 pb-2">
-                  {[1, 2, 3].map((offset) => {
+                {/* Right Column: 2 Cards on Mobile, 3 Cards on Tablet/Desktop (Zero Clipping) */}
+                <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 pt-2 pb-2">
+                  {[1, 2, 3].map((offset, idx) => {
                     const cardIndex = (speciesIdx + offset) % FEATURE_CARDS.length;
                     const item = FEATURE_CARDS[cardIndex];
                     return (
@@ -932,7 +932,9 @@ export const LandingClean: React.FC = () => {
                         key={item.id}
                         type="button"
                         onClick={() => setSpeciesIdx(cardIndex)}
-                        className="group relative w-full aspect-3/4 rounded-2xl overflow-hidden border border-white/20 hover:border-emerald-400 shadow-2xl transition-all duration-300 hover:-translate-y-2 text-left cursor-pointer"
+                        className={`group relative w-full aspect-3/4 rounded-2xl overflow-hidden border border-white/20 hover:border-emerald-400 shadow-2xl transition-all duration-300 hover:-translate-y-2 text-left cursor-pointer ${
+                          idx === 2 ? "hidden sm:block" : ""
+                        }`}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -1202,8 +1204,45 @@ export const LandingClean: React.FC = () => {
                 </span>
               </h2>
 
-              {/* Giant "Bio Wanka" Typography + 5 Real Team Photo Cards */}
-              <div className="relative w-full max-w-5xl mx-auto py-8 sm:py-14 flex flex-col items-center justify-center select-none">
+              {/* Mobile-First Team Grid (< sm) */}
+              <div className="sm:hidden w-full mb-6">
+                <div
+                  aria-hidden="true"
+                  className={`font-heading font-black tracking-tighter leading-[0.85] text-center mb-4 select-none ${
+                    isDark ? "text-zinc-800/80" : "text-stone-300/80"
+                  }`}
+                >
+                  <span className="text-5xl">Bio Wanka</span>
+                </div>
+                <div className="grid grid-cols-2 gap-3 max-w-sm mx-auto">
+                  {[
+                    { name: "Integrante 01", role: "Exploración", avatar: "/assets/team-4.jpg", grad: "from-emerald-500 to-teal-700" },
+                    { name: "Integrante 02", role: "Botánica", avatar: "/assets/team-3.jpg", grad: "from-amber-400 to-orange-600" },
+                    { name: "Integrante 03", role: "Fundadora", avatar: "/assets/team-2.jpg", grad: "from-orange-500 to-rose-600" },
+                    { name: "Integrante 04", role: "Desarrollo 2D", avatar: "/assets/team-1.jpg", grad: "from-rose-500 to-amber-500" },
+                    { name: "Integrante 05", role: "Educación ODS", avatar: "/assets/team-5.png", grad: "from-purple-500 to-indigo-700" },
+                  ].map((m, idx) => (
+                    <div
+                      key={idx}
+                      className={`rounded-2xl overflow-hidden bg-gradient-to-br ${m.grad} p-1 shadow-lg border border-white/25 ${
+                        idx === 4 ? "col-span-2 w-1/2 mx-auto" : ""
+                      }`}
+                    >
+                      <div className="aspect-square rounded-xl overflow-hidden relative bg-zinc-900">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={m.avatar} alt={m.name} className="w-full h-full object-cover" />
+                        <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/85 to-transparent text-left">
+                          <p className="text-[11px] font-black text-white leading-tight">{m.name}</p>
+                          <p className="text-[9px] font-bold text-emerald-300">{m.role}</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Desktop Giant "Bio Wanka" Typography + 5 Floating Real Photo Cards (sm+) */}
+              <div className="hidden sm:flex relative w-full max-w-5xl mx-auto py-14 flex-col items-center justify-center select-none">
                 
                 {/* Giant Background Text: Bio / Wanka */}
                 <div

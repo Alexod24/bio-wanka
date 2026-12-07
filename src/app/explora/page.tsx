@@ -334,22 +334,22 @@ export default function ExploraPage() {
         </header>
 
         {/* MAIN DASHBOARD BODY */}
-        <main className="flex-1 px-5 sm:px-8 lg:px-10 py-5 flex flex-col gap-6 overflow-y-auto">
+        <main className="flex-1 px-4 sm:px-8 lg:px-10 py-4 sm:py-5 flex flex-col gap-5 sm:gap-6 overflow-y-auto">
           
-          {/* Quick View Switcher Pills */}
-          <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-3.5">
+          {/* Quick View Switcher Pills (Horizontal swipeable on mobile) */}
+          <div className="flex items-center gap-2 border-b border-slate-100 pb-3.5 overflow-x-auto no-scrollbar -mx-1 px-1">
             {[
-              { id: "overview", label: "Resumen General (Isla 3D)" },
-              { id: "mapa", label: "Mapa Satelital & Misiones" },
+              { id: "overview", label: "Resumen (Isla 3D)" },
+              { id: "mapa", label: "Mapa & Misiones" },
               { id: "estadisticas", label: "Mis Progresos" },
               { id: "catalogo", label: "Catálogo Nativo" },
-              { id: "comunidad", label: "Comunidad & Top Rangos" },
-              { id: "juega", label: "Juega · Minijuegos" },
+              { id: "comunidad", label: "Comunidad" },
+              { id: "juega", label: "Juega · 2D" },
             ].map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveSection(tab.id)}
-                className={`px-4 py-2 rounded-full text-xs font-extrabold transition-all cursor-pointer ${
+                className={`px-4 py-2 rounded-full text-xs font-extrabold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   activeSection === tab.id
                     ? "bg-[#18181A] text-white shadow-xs"
                     : "bg-[#F4F6F9] text-slate-500 hover:text-[#18181A] hover:bg-slate-200/70"
@@ -388,10 +388,10 @@ export default function ExploraPage() {
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center my-2">
                     
                     {/* Vertical Ruler (100 down to 0) + BIO SCORE */}
-                    <div className="md:col-span-5 flex items-center gap-5 sm:gap-7 py-2">
+                    <div className="md:col-span-5 flex items-center gap-4 sm:gap-7 py-2">
                       
                       {/* Vertical Scale 100 - 0 */}
-                      <div className="flex flex-col justify-between h-[270px] sm:h-[300px] text-[11px] font-bold text-slate-400 select-none">
+                      <div className="flex flex-col justify-between h-[210px] sm:h-[300px] text-[10px] sm:text-[11px] font-bold text-slate-400 select-none">
                         {[100, 90, 80, 70, 60, 50, 40, 30, 20, 10, 0].map((val) => {
                           const isCurrentDecade =
                             Math.round(Number(formattedBioScore) / 10) * 10 === val;
@@ -550,7 +550,7 @@ export default function ExploraPage() {
                       </h3>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-4">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                       {/* Muted Outlined Circle 1 */}
                       <div className="flex flex-col items-center text-center opacity-55 hover:opacity-100 transition-opacity">
                         <div className="w-15 h-15 rounded-full border border-slate-300 flex items-center justify-center text-slate-400 mb-2">
