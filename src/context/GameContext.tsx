@@ -3,12 +3,33 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import confetti from "canvas-confetti";
 
+import { type MissionCategory, type PlantMarkerData } from "@/data/mapMissions";
+
 export interface UserAccount {
   name: string;
   email: string;
   school: string;
   city: string;
   avatarUrl: string;
+  role?: "admin" | "user";
+}
+
+export interface PlantSubmissionRequest {
+  id: string;
+  requestType: "new_plant" | "urgent_watering" | "care_task";
+  missionCategory: MissionCategory;
+  name: string;
+  scientificName: string;
+  description: string;
+  location: string;
+  lat: number;
+  lng: number;
+  points: number;
+  photoUrl: string;
+  submittedByName: string;
+  submittedByEmail: string;
+  createdAt: string;
+  status: "pending" | "approved" | "rejected";
 }
 
 export const DEFAULT_CREDENTIALS = {
@@ -16,12 +37,25 @@ export const DEFAULT_CREDENTIALS = {
   password: "wanka",
 };
 
+export const DEFAULT_AVATAR_URL = "/assets/avatar-default.svg";
+
+export interface CommunityAccountSummary {
+  name: string;
+  email: string;
+  school: string;
+  city: string;
+  avatarUrl: string;
+  role: "admin" | "user";
+  stats: UserStats;
+}
+
 export const DEFAULT_USER: UserAccount = {
   name: "Geraldine Huamán",
   email: "geraldine@biowanka.edu.pe",
   school: "Colegio Santa Isabel - Huancayo",
   city: "Huancayo, Junín",
   avatarUrl: "/assets/avatar-geraldine.png",
+  role: "admin",
 };
 
 export interface CompletedObjective {
@@ -47,6 +81,7 @@ export interface UserStats {
 interface GameContextType {
   // Auth state
   isAuthenticated: boolean;
+  isAdmin: boolean;
   currentUser: UserAccount | null;
   login: (email: string, pass: string) => { success: boolean; error?: string };
   register: (data: {
@@ -56,6 +91,8 @@ interface GameContextType {
     school?: string;
   }) => { success: boolean; error?: string };
   logout: () => void;
+  updateAvatar: (newAvatarUrl: string) => void;
+  communityAccounts: CommunityAccountSummary[];
 
   // Gamification state
   stats: UserStats;
@@ -68,6 +105,17 @@ interface GameContextType {
   ) => boolean;
   isObjectiveCompleted: (id: string) => boolean;
   resetProgress: () => void;
+
+  // Community Submissions & Admin Moderation
+  submissionRequests: PlantSubmissionRequest[];
+  approvedCommunityMissions: PlantMarkerData[];
+  submitPlantRequest: (
+    req: Omit<
+      PlantSubmissionRequest,
+      "id" | "submittedByName" | "submittedByEmail" | "createdAt" | "status"
+    >
+  ) => PlantSubmissionRequest;
+  reviewPlantRequest: (requestId: string, decision: "approved" | "rejected") => void;
 }
 
 interface StoredAccountEntry {
@@ -234,7 +282,8 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       email: cleanEmail,
       school: cleanSchool,
       city: "Huancayo, Junín",
-      avatarUrl: "/assets/avatar-geraldine.png",
+      avatarUrl: DEFAULT_AVATAR_URL,
+      role: "user",
     };
 
     accounts[cleanEmail] = {
@@ -243,6 +292,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       stats: INITIAL_STATS,
     };
     saveStoredAccounts(accounts);
+    setAccountsVersion((v) => v + 1);
 
     setIsAuthenticated(true);
     setCurrentUser(newAccount);
@@ -256,6 +306,48 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     return { success: true };
   };
+
+  const [accountsVersion, setAccountsVersion] = useState(0);
+
+  const updateAvatar = (newAvatarUrl: string) => {
+    if (!currentUser) return;
+    const updatedUser: UserAccount = { ...currentUser, avatarUrl: newAvatarUrl };
+    setCurrentUser(updatedUser);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("biowanka_user", JSON.stringify(updatedUser));
+      const accounts = loadStoredAccounts();
+      const key = currentUser.email.toLowerCase();
+      if (accounts[key]) {
+        accounts[key] = {
+          ...accounts[key],
+          account: { ...accounts[key].account, avatarUrl: newAvatarUrl },
+        };
+        saveStoredAccounts(accounts);
+      }
+      setAccountsVersion((v) => v + 1);
+    }
+  };
+
+  const communityAccounts: CommunityAccountSummary[] = React.useMemo(() => {
+    const accounts = loadStoredAccounts();
+    return Object.values(accounts).map((entry) => {
+      const isMe =
+        isAuthenticated &&
+        currentUser?.email?.toLowerCase() === entry.account.email.toLowerCase();
+      return {
+        name: entry.account.name,
+        email: entry.account.email,
+        school: entry.account.school || "Explorador Independiente - Huancayo",
+        city: entry.account.city || "Huancayo, Junín",
+        avatarUrl: isMe
+          ? currentUser?.avatarUrl || entry.account.avatarUrl || DEFAULT_AVATAR_URL
+          : entry.account.avatarUrl || DEFAULT_AVATAR_URL,
+        role: entry.account.role === "admin" ? "admin" : "user",
+        stats: isMe ? stats : entry.stats || INITIAL_STATS,
+      };
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [accountsVersion, isAuthenticated, currentUser, stats]);
 
   const logout = () => {
     setIsAuthenticated(false);
@@ -342,18 +434,164 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const isAdmin =
+    currentUser?.role === "admin" ||
+    currentUser?.email?.toLowerCase() === DEFAULT_CREDENTIALS.email.toLowerCase();
+
+  // Community Requests & Approved Missions (persisted in localStorage)
+  const [submissionRequests, setSubmissionRequests] = useState<PlantSubmissionRequest[]>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const raw = localStorage.getItem("biowanka_requests");
+        if (raw) return JSON.parse(raw) as PlantSubmissionRequest[];
+      } catch {
+        // ignore
+      }
+    }
+    return [];
+  });
+
+  const [approvedCommunityMissions, setApprovedCommunityMissions] = useState<PlantMarkerData[]>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const raw = localStorage.getItem("biowanka_approved_missions");
+        if (raw) return JSON.parse(raw) as PlantMarkerData[];
+      } catch {
+        // ignore
+      }
+    }
+    return [];
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("biowanka_requests", JSON.stringify(submissionRequests));
+    } catch {
+      // ignore
+    }
+  }, [submissionRequests]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        "biowanka_approved_missions",
+        JSON.stringify(approvedCommunityMissions)
+      );
+    } catch {
+      // ignore
+    }
+  }, [approvedCommunityMissions]);
+
+  const submitPlantRequest = (
+    req: Omit<
+      PlantSubmissionRequest,
+      "id" | "submittedByName" | "submittedByEmail" | "createdAt" | "status"
+    >
+  ): PlantSubmissionRequest => {
+    const newReq: PlantSubmissionRequest = {
+      ...req,
+      id: `req-${Date.now()}`,
+      submittedByName: currentUser?.name || "Explorador BioWanka",
+      submittedByEmail: currentUser?.email || "anonimo@biowanka.edu.pe",
+      createdAt: new Date().toISOString(),
+      status: "pending",
+    };
+    setSubmissionRequests((prev) => [newReq, ...prev]);
+    return newReq;
+  };
+
+  const reviewPlantRequest = (
+    requestId: string,
+    decision: "approved" | "rejected"
+  ) => {
+    setSubmissionRequests((prev) =>
+      prev.map((r) => (r.id === requestId ? { ...r, status: decision } : r))
+    );
+
+    if (decision === "approved") {
+      const target = submissionRequests.find((r) => r.id === requestId);
+      if (target) {
+        const badgeLabel =
+          target.requestType === "urgent_watering"
+            ? "⚠️ Riego reportado por comunidad"
+            : target.requestType === "care_task"
+            ? "📏 Tarea de cuidado aprobada"
+            : "✨ Nueva especie comunitaria";
+        const badgeTone =
+          target.requestType === "urgent_watering"
+            ? "orange"
+            : target.requestType === "care_task"
+            ? "blue"
+            : "emerald";
+
+        const newMission: PlantMarkerData = {
+          id: `mission-${target.id}`,
+          name: target.name,
+          scientificName: target.scientificName || "Aporte de Ciencia Ciudadana",
+          category:
+            target.requestType === "urgent_watering"
+              ? "Alerta de Riego"
+              : target.requestType === "care_task"
+              ? "Tarea de Cuidado"
+              : "Planta Comunitaria",
+          missionCategory: target.missionCategory,
+          description: target.description,
+          location: target.location,
+          lat: target.lat,
+          lng: target.lng,
+          type: "plant",
+          points: target.points || 30,
+          imageUrl: target.photoUrl || "/assets/cantuta-mission.jpg",
+          expectedCode: "BIOWANKA",
+          urgentBadge: {
+            label: badgeLabel,
+            tone: badgeTone,
+          },
+          question: {
+            q: `¿Dónde fue reportado este ejemplar de ${target.name}?`,
+            options: [
+              target.location || "Valle del Mantaro, Huancayo",
+              "Desierto costero",
+              "Alta mar",
+            ],
+            correct: 0,
+          },
+        };
+
+        setApprovedCommunityMissions((prev) => {
+          if (prev.some((m) => m.id === newMission.id)) return prev;
+          return [newMission, ...prev];
+        });
+
+        confetti({
+          particleCount: 55,
+          spread: 70,
+          origin: { y: 0.6 },
+          colors: ["#34D399", "#1D5B34", "#FBBF24"],
+        });
+      }
+    }
+  };
+
   return (
     <GameContext.Provider
       value={{
         isAuthenticated,
+        isAdmin,
         currentUser,
         login,
         register,
         logout,
+        updateAvatar,
+        communityAccounts,
         stats,
         verifyAndCompleteObjective,
         isObjectiveCompleted,
         resetProgress,
+        submissionRequests,
+        approvedCommunityMissions,
+        submitPlantRequest,
+        reviewPlantRequest,
       }}
     >
       {children}

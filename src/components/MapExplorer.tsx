@@ -13,7 +13,13 @@ import {
   LocateFixed,
   Wifi,
   WifiOff,
-  RefreshCw
+  RefreshCw,
+  ClipboardList,
+  Clock,
+  Camera,
+  XCircle,
+  Droplets,
+  Ruler
 } from "lucide-react";
 import type { Map as LeafletMap, LayerGroup } from "leaflet";
 import { VerificationModal } from "@/components/VerificationModal";
@@ -29,214 +35,40 @@ import {
   type OfflineSightingRecord,
 } from "@/lib/offlineQueue";
 
-interface PlantMarkerData {
-  id: string;
-  name: string;
-  scientificName: string;
-  category: string;
-  description: string;
-  location: string;
-  lat: number;
-  lng: number;
-  type: "player" | "plant" | "challenge" | "mystery";
-  points: number;
-  imageUrl: string;
-  plantId?: string;
-  expectedCode?: string;
-  question?: {
-    q: string;
-    options: string[];
-    correct: number;
-  };
+import {
+  HUANCAYO_MISSIONS,
+  type MissionCategory,
+  type PlantMarkerData,
+} from "@/data/mapMissions";
+
+interface MapExplorerProps {
+  activeCategory?: MissionCategory | null;
+  focusedMission?: {
+    marker: PlantMarkerData;
+    triggerId: number;
+    openVerify?: boolean;
+  } | null;
+  onLiveGpsChange?: (gps: { lat: number; lng: number; accuracy: number }) => void;
+  heightClassName?: string;
 }
 
-const MARKERS_DATA: PlantMarkerData[] = [
-  {
-    id: "geraldine-player",
-    name: "Geraldine (Tú)",
-    scientificName: "Exploradora Activa · Nivel 1",
-    category: "Jugador",
-    description: "¡Estás ubicada en el centro histórico de Huancayo lista para iniciar tus misiones!",
-    location: "Calle Real / Huancayo Centro",
-    lat: -12.0651,
-    lng: -75.2049,
-    type: "player",
-    points: 0,
-    imageUrl: "/assets/avatar-geraldine.png",
-  },
-  {
-    id: "cantuta-cerrito",
-    name: "Cantuta Flor Sagrada",
-    scientificName: "Cantua buxifolia",
-    category: "Flor Nacional",
-    description: "Crece en las laderas rocosas y miradores del Cerrito de la Libertad con flores acampanadas rojizas y púrpuras.",
-    location: "Cerrito de la Libertad, Huancayo",
-    lat: -12.0618,
-    lng: -75.2005,
-    type: "plant",
-    points: 20,
-    imageUrl: "/assets/cantuta.jpg",
-    plantId: "cantuta",
-    expectedCode: "WANKA-CANTUTA-01",
-    question: {
-      q: "¿De qué forma son las flores características de la Cantuta en el Cerrito de la Libertad?",
-      options: [
-        "Campanas tubulares colgantes de color rojizo/morado",
-        "Pequeñas espinas secas",
-        "Margaritas amarillas gigantes",
-      ],
-      correct: 0,
-    },
-  },
-  {
-    id: "quinual-torre",
-    name: "Quinual Centenario",
-    scientificName: "Polylepis racemosa",
-    category: "Árbol Nativo",
-    description: "Árbol de corteza milenaria en láminas de color rojizo. Atrapa la niebla andina y nutre los manantiales de agua.",
-    location: "Torre Torre - Formaciones geológicas",
-    lat: -12.0535,
-    lng: -75.1902,
-    type: "plant",
-    points: 35,
-    imageUrl: "/assets/quinual.jpg",
-    plantId: "quinual",
-    expectedCode: "WANKA-QUINUAL-02",
-    question: {
-      q: "¿Por qué se desprenden láminas del tronco del Quinual?",
-      options: [
-        "Aislamiento térmico natural contra heladas nocturnas",
-        "Por plagas de insectos",
-        "Por falta de abono químico",
-      ],
-      correct: 0,
-    },
-  },
-  {
-    id: "quishuar-identidad",
-    name: "Quishuar Sagrado",
-    scientificName: "Buddleja coriacea",
-    category: "Árbol Andino",
-    description: "Ejemplares protegidos en el Parque de la Identidad Wanka. Madera legendaria incorruptible de tiempos incaicos.",
-    location: "Parque de la Identidad Wanka, San Antonio",
-    lat: -12.0548,
-    lng: -75.2065,
-    type: "plant",
-    points: 30,
-    imageUrl: "/assets/quishuar.jpg",
-    plantId: "quishuar",
-    expectedCode: "WANKA-QUISHUAR-03",
-    question: {
-      q: "¿Qué animal andino visita constantemente las flores del Quishuar?",
-      options: [
-        "Colibríes andinos",
-        "Pelícanos",
-        "Monos capuchinos",
-      ],
-      correct: 0,
-    },
-  },
-  {
-    id: "colli-palian",
-    name: "Colli Protector",
-    scientificName: "Buddleja incana",
-    category: "Árbol Protector",
-    description: "Resistente a heladas y vientos fuertes, con follaje cenizo y plateado por el envés de las hojas.",
-    location: "Quebrada de Palián / Río Shullcas",
-    lat: -12.0465,
-    lng: -75.1830,
-    type: "plant",
-    points: 25,
-    imageUrl: "/assets/colli.jpg",
-    plantId: "colli",
-    expectedCode: "WANKA-COLLI-04",
-    question: {
-      q: "¿De qué color es el envés de las hojas del Colli?",
-      options: [
-        "Blanquecino / plateado afelpado",
-        "Negro brillante",
-        "Azul metálico",
-      ],
-      correct: 0,
-    },
-  },
-  {
-    id: "muna-san-carlos",
-    name: "Muña Silvestre",
-    scientificName: "Minthostachys mollis",
-    category: "Hierba Aromática",
-    description: "Hierba silvestre de aroma mentolado fresco que crece espontáneamente en colinas andinas y bordes de chacras.",
-    location: "Colinas de San Carlos y Chorrillos",
-    lat: -12.0592,
-    lng: -75.2140,
-    type: "plant",
-    points: 15,
-    imageUrl: "/assets/muna.jpg",
-    plantId: "muna",
-    expectedCode: "WANKA-MUNA-05",
-    question: {
-      q: "¿Para qué se utiliza tradicionalmente la infusión de Muña en Huancayo?",
-      options: [
-        "Alivio estomacal y mal de altura (soroche)",
-        "Para teñir lana de negro",
-        "Como combustible de lámpara",
-      ],
-      correct: 0,
-    },
-  },
-  {
-    id: "challenge-constitucion",
-    name: "Gran Reto de Reforestación Juvenil",
-    scientificName: "Desafío Semanal de Escuelas Wanka",
-    category: "Reto Especial",
-    description: "Participa con tu brigada escolar en la jornada ambiental en la Plaza de la Constitución.",
-    location: "Plaza Constitución, Huancayo",
-    lat: -12.0682,
-    lng: -75.2100,
-    type: "challenge",
-    points: 50,
-    imageUrl: "/assets/reto-flora.jpg",
-    expectedCode: "WANKA-RETO-2026",
-    question: {
-      q: "¿Cuál es el beneficio de plantar especies nativas en plazas urbanas?",
-      options: [
-        "Ahorro de agua y refugio para aves autóctonas",
-        "Ninguno, se desgastan rápido",
-        "Aumentar el calor urbano",
-      ],
-      correct: 0,
-    },
-  },
-  {
-    id: "mystery-shullcas",
-    name: "Especie Oculta del Río Shullcas",
-    scientificName: "Flora Nativa de Ribera",
-    category: "Misterio Andino",
-    description: "Un arbusto silvestre florece junto a la ribera del río. ¡Verifícalo para reclamar puntos misteriosos!",
-    location: "Ribera del Río Shullcas, El Tambo",
-    lat: -12.0498,
-    lng: -75.2195,
-    type: "mystery",
-    points: 40,
-    imageUrl: "/assets/mascot.png",
-    expectedCode: "HUANCAYO-VERDE",
-    question: {
-      q: "¿Por qué es crucial mantener vegetación en las riberas del Río Shullcas?",
-      options: [
-        "Evitar la erosión de laderas y huaycos",
-        "Para bloquear el curso de agua",
-        "Para construir fábricas encima",
-      ],
-      correct: 0,
-    },
-  },
-];
-
-export const MapExplorer: React.FC = () => {
+export const MapExplorer: React.FC<MapExplorerProps> = ({
+  activeCategory = null,
+  focusedMission = null,
+  onLiveGpsChange,
+  heightClassName = "h-[360px] sm:h-[400px] md:h-[460px]",
+}) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<LeafletMap | null>(null);
   const markersLayerRef = useRef<LayerGroup | null>(null);
-  const { isObjectiveCompleted, verifyAndCompleteObjective } = useGame();
+  const {
+    isObjectiveCompleted,
+    verifyAndCompleteObjective,
+    submissionRequests,
+    approvedCommunityMissions,
+    submitPlantRequest,
+    currentUser,
+  } = useGame();
 
   const [selectedMarker, setSelectedMarker] = useState<PlantMarkerData | null>(null);
   const [verifyingMarker, setVerifyingMarker] = useState<PlantMarkerData | null>(null);
@@ -245,6 +77,11 @@ export const MapExplorer: React.FC = () => {
   const [tempPinCoord, setTempPinCoord] = useState<{ lat: number; lng: number } | null>(null);
   const [newPinName, setNewPinName] = useState("");
   const [newPinDesc, setNewPinDesc] = useState("");
+  const [requestType, setRequestType] = useState<"new_plant" | "urgent_watering" | "care_task">("new_plant");
+  const [newPinPhoto, setNewPinPhoto] = useState<string>("");
+  const [avatarPos, setAvatarPos] = useState<{ lat: number; lng: number } | null>(null);
+  const [showRequestsModal, setShowRequestsModal] = useState(false);
+  const [requestToast, setRequestToast] = useState<string | null>(null);
 
   // Live GPS + Offline-first Sync State
   const [liveGps, setLiveGps] = useState<{ lat: number; lng: number; accuracy: number } | null>(null);
@@ -255,7 +92,10 @@ export const MapExplorer: React.FC = () => {
 
   // Load saved custom pins, fetch cloud sightings, start real-time GPS watch, and monitor online/offline sync
   useEffect(() => {
-    const saved = loadSavedCustomPins();
+    const saved = loadSavedCustomPins().map((p) => ({
+      ...p,
+      missionCategory: "mapeo" as MissionCategory,
+    }));
     if (saved.length > 0) {
       setUserCreatedPins(saved);
     }
@@ -263,10 +103,14 @@ export const MapExplorer: React.FC = () => {
     // Fetch shared sightings from Supabase (if configured)
     fetchCloudSightings().then((cloudPins) => {
       if (cloudPins.length === 0) return;
+      const mapped = cloudPins.map((p) => ({
+        ...p,
+        missionCategory: "mapeo" as MissionCategory,
+      }));
       setUserCreatedPins((prev) => {
         const existingIds = new Set(prev.map((p) => p.id));
-        const merged = [...prev, ...cloudPins.filter((c) => !existingIds.has(c.id))];
-        saveCustomPinsLocally(merged as OfflineSightingRecord[]);
+        const merged = [...prev, ...mapped.filter((c) => !existingIds.has(c.id))];
+        saveCustomPinsLocally(merged as unknown as OfflineSightingRecord[]);
         return merged;
       });
     });
@@ -275,6 +119,7 @@ export const MapExplorer: React.FC = () => {
     const stopWatch = watchCurrentGPS(
       (pos) => {
         setLiveGps(pos);
+        onLiveGpsChange?.(pos);
       },
       () => {
         // Silent fallback if user hasn't granted GPS yet; button still lets them retry
@@ -317,6 +162,22 @@ export const MapExplorer: React.FC = () => {
     }
   };
 
+  // Sync when parent focuses a mission from the Guided Panel
+  useEffect(() => {
+    if (!focusedMission) return;
+    const { marker, openVerify } = focusedMission;
+    mapInstanceRef.current?.flyTo([marker.lat, marker.lng], 16, {
+      animate: true,
+      duration: 0.9,
+    });
+    if (openVerify) {
+      setSelectedMarker(null);
+      setVerifyingMarker(marker);
+    } else {
+      setSelectedMarker(marker);
+    }
+  }, [focusedMission]);
+
   const renderAllMarkers = useCallback(
     (
       L: typeof import("leaflet"),
@@ -324,17 +185,25 @@ export const MapExplorer: React.FC = () => {
     ) => {
       markersGroup.clearLayers();
 
-      const baseMarkers = MARKERS_DATA.map((m) =>
-        m.id === "geraldine-player" && liveGps
-          ? {
-              ...m,
-              lat: liveGps.lat,
-              lng: liveGps.lng,
-              location: `Ubicación en vivo (${liveGps.lat.toFixed(4)}, ${liveGps.lng.toFixed(4)} · ±${liveGps.accuracy} m)`,
-            }
-          : m
-      );
-      const allData = [...baseMarkers, ...userCreatedPins];
+      const effectivePlayerPos = avatarPos || liveGps;
+      const baseMarkers = HUANCAYO_MISSIONS.map((m) => {
+        if (m.id !== "geraldine-player") return m;
+        return {
+          ...m,
+          name: currentUser?.name || m.name,
+          imageUrl: currentUser?.avatarUrl || "/assets/avatar-default.svg",
+          ...(effectivePlayerPos
+            ? {
+                lat: effectivePlayerPos.lat,
+                lng: effectivePlayerPos.lng,
+                location: avatarPos
+                  ? `Avatar en (${avatarPos.lat.toFixed(4)}, ${avatarPos.lng.toFixed(4)}) · Arrastrable`
+                  : `Ubicación en vivo (${liveGps!.lat.toFixed(4)}, ${liveGps!.lng.toFixed(4)} · ±${liveGps!.accuracy} m)`,
+              }
+            : {}),
+        };
+      });
+      const allData = [...baseMarkers, ...approvedCommunityMissions, ...userCreatedPins];
 
       // Draw real-time GPS accuracy halo around player if liveGps is active
       if (liveGps) {
@@ -350,9 +219,10 @@ export const MapExplorer: React.FC = () => {
 
       allData.forEach((item) => {
         const isPlayer = item.type === "player";
-        const isChallenge = item.type === "challenge";
-        const isMystery = item.type === "mystery";
         const isVisited = isObjectiveCompleted(item.id);
+        const matchesCategory =
+          !activeCategory || isPlayer || item.missionCategory === activeCategory;
+        const opacityStyle = matchesCategory ? "opacity: 1; transform: scale(1);" : "opacity: 0.35; transform: scale(0.86);";
 
         let pinHtml = "";
 
@@ -367,29 +237,28 @@ export const MapExplorer: React.FC = () => {
               </div>
             </div>
           `;
-        } else if (isChallenge) {
-          pinHtml = `
-            <div style="cursor: pointer; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.25)); transition: transform 0.2s;">
-              <div style="background: ${isVisited ? '#3E7E36' : '#865DFF'}; width: 34px; height: 34px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; border: 2px solid #FFFFFF;">
-                <span style="transform: rotate(45deg); font-size: 16px;">🏆</span>
-              </div>
-            </div>
-          `;
-        } else if (isMystery) {
-          pinHtml = `
-            <div style="cursor: pointer; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.25)); transition: transform 0.2s;">
-              <div style="background: ${isVisited ? '#3E7E36' : '#E6A728'}; width: 34px; height: 34px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; border: 2px solid #FFFFFF;">
-                <span style="transform: rotate(45deg); font-size: 15px; font-weight: 900; color: #FFFFFF;">?</span>
-              </div>
-            </div>
-          `;
         } else {
-          // Native Plant Pin: Turns dark green with check once completed
-          const pinColor = isVisited ? "#20471b" : "#52A447";
+          // Category-differentiated pins (Riego = orange drop, Exploracion = emerald leaf, Mapeo = purple sprout, Seguimiento = blue ruler)
+          let pinColor = "#16A34A";
+          let pinEmoji = "🌿";
+          if (item.missionCategory === "riego") {
+            pinColor = isVisited ? "#15803D" : "#F59E0B";
+            pinEmoji = isVisited ? "✓" : "💧";
+          } else if (item.missionCategory === "mapeo") {
+            pinColor = isVisited ? "#15803D" : "#8B5CF6";
+            pinEmoji = isVisited ? "✓" : "🌱";
+          } else if (item.missionCategory === "seguimiento") {
+            pinColor = isVisited ? "#15803D" : "#0284C7";
+            pinEmoji = isVisited ? "✓" : "📏";
+          } else {
+            pinColor = isVisited ? "#14532D" : "#16A34A";
+            pinEmoji = isVisited ? "✓" : "🌿";
+          }
+
           pinHtml = `
-            <div style="cursor: pointer; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.25)); transition: transform 0.2s;">
-              <div style="background: ${pinColor}; width: 34px; height: 34px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; border: 2px solid #FFFFFF;">
-                <span style="transform: rotate(45deg); font-size: 15px;">${isVisited ? '✓' : '🌿'}</span>
+            <div style="cursor: pointer; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.3)); transition: all 0.25s; ${opacityStyle}">
+              <div style="background: ${pinColor}; width: 36px; height: 36px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; border: 2.5px solid #FFFFFF;">
+                <span style="transform: rotate(45deg); font-size: 16px; color: #FFFFFF;">${pinEmoji}</span>
               </div>
             </div>
           `;
@@ -398,11 +267,21 @@ export const MapExplorer: React.FC = () => {
         const customIcon = L.divIcon({
           className: "custom-leaflet-pin",
           html: pinHtml,
-          iconSize: isPlayer ? [44, 44] : [34, 34],
-          iconAnchor: isPlayer ? [22, 22] : [17, 34],
+          iconSize: isPlayer ? [44, 44] : [36, 36],
+          iconAnchor: isPlayer ? [22, 22] : [18, 36],
         });
 
-        const marker = L.marker([item.lat, item.lng], { icon: customIcon });
+        const marker = L.marker([item.lat, item.lng], {
+          icon: customIcon,
+          draggable: isPlayer,
+        });
+        if (isPlayer) {
+          marker.on("dragend", (ev) => {
+            const pos = ev.target.getLatLng();
+            setAvatarPos({ lat: pos.lat, lng: pos.lng });
+            onLiveGpsChange?.({ lat: pos.lat, lng: pos.lng, accuracy: 15 });
+          });
+        }
         marker.on("click", () => {
           setSelectedMarker(item);
         });
@@ -410,7 +289,7 @@ export const MapExplorer: React.FC = () => {
         markersGroup.addLayer(marker);
       });
     },
-    [isObjectiveCompleted, userCreatedPins, liveGps]
+    [isObjectiveCompleted, userCreatedPins, approvedCommunityMissions, liveGps, avatarPos, activeCategory, onLiveGpsChange, currentUser]
   );
 
   useEffect(() => {
@@ -504,7 +383,7 @@ export const MapExplorer: React.FC = () => {
         duration: 1.1,
       });
       setSelectedMarker({
-        ...MARKERS_DATA[0],
+        ...HUANCAYO_MISSIONS[0],
         lat: pos.lat,
         lng: pos.lng,
         location: `Tu ubicación actual (${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)} · ±${pos.accuracy} m)`,
@@ -537,34 +416,52 @@ export const MapExplorer: React.FC = () => {
   const handleSaveCustomPin = async () => {
     if (!tempPinCoord || !newPinName.trim()) return;
 
-    const newRecord: OfflineSightingRecord = {
-      id: `custom-${Date.now()}`,
+    const locationLabel = `Lat: ${tempPinCoord.lat.toFixed(4)}, Lng: ${tempPinCoord.lng.toFixed(4)}`;
+    const defaultDesc =
+      requestType === "urgent_watering"
+        ? "Reporte ciudadano: ejemplar requiere riego urgente (+7 días)."
+        : requestType === "care_task"
+        ? "Tarea de seguimiento y cuidado sugerida por la comunidad."
+        : "Nuevo ejemplar nativo registrado en campo para validación.";
+
+    const missionCategory: MissionCategory =
+      requestType === "urgent_watering"
+        ? "riego"
+        : requestType === "care_task"
+        ? "seguimiento"
+        : "mapeo";
+
+    submitPlantRequest({
+      requestType,
+      missionCategory,
       name: newPinName.trim(),
-      scientificName: "Especie registrada por la comunidad",
-      category: "Planta Registrada",
-      description: newPinDesc.trim() || "Observación botánica verificada en Huancayo.",
-      location: `Lat: ${tempPinCoord.lat.toFixed(4)}, Lng: ${tempPinCoord.lng.toFixed(4)}`,
+      scientificName: "Especie reportada por la comunidad",
+      description: newPinDesc.trim() || defaultDesc,
+      location: locationLabel,
       lat: tempPinCoord.lat,
       lng: tempPinCoord.lng,
-      type: "plant",
-      points: 25,
-      imageUrl: "/assets/cantuta-mission.jpg",
-      expectedCode: "BIOWANKA",
-      createdAt: new Date().toISOString(),
-      synced: isOnline,
-    };
-
-    const updated = [...userCreatedPins, newRecord];
-    setUserCreatedPins(updated);
-    saveCustomPinsLocally(updated as OfflineSightingRecord[]);
+      points: requestType === "urgent_watering" ? 30 : 25,
+      photoUrl: newPinPhoto || "/assets/cantuta-mission.jpg",
+    });
 
     if (!isOnline) {
-      await queueOfflineRecord(newRecord);
-      const pending = await getPendingOfflineCount();
-      setPendingSyncCount(pending);
-    } else {
-      await queueOfflineRecord(newRecord);
-      await syncPendingOfflineRecords();
+      const offlineRecord: OfflineSightingRecord = {
+        id: `req-${Date.now()}`,
+        name: newPinName.trim(),
+        scientificName: "Pendiente de validación",
+        category: "Solicitud Ciudadana",
+        description: newPinDesc.trim() || defaultDesc,
+        location: locationLabel,
+        lat: tempPinCoord.lat,
+        lng: tempPinCoord.lng,
+        type: "plant",
+        points: 25,
+        imageUrl: newPinPhoto || "/assets/cantuta-mission.jpg",
+        expectedCode: "BIOWANKA",
+        createdAt: new Date().toISOString(),
+        synced: false,
+      };
+      await queueOfflineRecord(offlineRecord);
       const pending = await getPendingOfflineCount();
       setPendingSyncCount(pending);
     }
@@ -572,13 +469,14 @@ export const MapExplorer: React.FC = () => {
     setTempPinCoord(null);
     setNewPinName("");
     setNewPinDesc("");
-
-    // Prompt user to verify this new pin immediately
-    setVerifyingMarker(newRecord);
+    setNewPinPhoto("");
+    setRequestType("new_plant");
+    setRequestToast("Solicitud enviada al Panel Admin para aprobación");
+    setTimeout(() => setRequestToast(null), 4000);
   };
 
   return (
-    <div id="mapa-exploracion" className="relative w-full h-[360px] sm:h-[400px] md:h-[420px] rounded-3xl overflow-hidden border border-slate-200/80 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-[#EBF3FF] z-0">
+    <div id="mapa-exploracion" className={`relative w-full ${heightClassName} rounded-3xl overflow-hidden border border-slate-200/80 shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-[#EBF3FF] z-0`}>
 
       {/* Contenedor del Mapa Leaflet */}
       <div ref={mapContainerRef} className="w-full h-full z-0" />
@@ -647,8 +545,9 @@ export const MapExplorer: React.FC = () => {
         <button
           id="tour-register-plant"
           onClick={() => {
-            if (liveGps) {
-              setTempPinCoord({ lat: liveGps.lat, lng: liveGps.lng });
+            const targetPos = avatarPos || liveGps;
+            if (targetPos) {
+              setTempPinCoord({ lat: targetPos.lat, lng: targetPos.lng });
             } else if (mapInstanceRef.current) {
               const center = mapInstanceRef.current.getCenter();
               setTempPinCoord({ lat: center.lat, lng: center.lng });
@@ -698,8 +597,18 @@ export const MapExplorer: React.FC = () => {
       <div className="absolute bottom-3 left-3.5 sm:bottom-3.5 sm:left-4 z-20 flex flex-wrap items-center gap-2 max-w-[90%]">
         <div className="bg-[#18181A] text-white text-[11px] font-extrabold px-3.5 py-1.5 rounded-full shadow-lg flex items-center gap-2 select-none">
           <span className="w-2 h-2 rounded-full bg-[#4ADE80] shrink-0" />
-          <span className="truncate">{MARKERS_DATA.length + userCreatedPins.length} objetivos botánicos activos</span>
+          <span className="truncate">{HUANCAYO_MISSIONS.length + approvedCommunityMissions.length + userCreatedPins.length} objetivos botánicos activos</span>
         </div>
+
+        <button
+          onClick={() => setShowRequestsModal(true)}
+          className="bg-white/95 hover:bg-white text-[#18181A] text-[10px] font-black px-3 py-1.5 rounded-full shadow-lg border border-slate-200 flex items-center gap-1.5 cursor-pointer transition-transform active:scale-95"
+        >
+          <ClipboardList className="w-3.5 h-3.5 text-emerald-700" />
+          <span>
+            Mis Solicitudes ({submissionRequests.filter((r) => !currentUser || r.submittedByEmail === currentUser.email).length})
+          </span>
+        </button>
 
         <div
           className={`text-[10px] font-extrabold px-3 py-1.5 rounded-full shadow-lg flex items-center gap-1.5 select-none ${
@@ -724,17 +633,30 @@ export const MapExplorer: React.FC = () => {
         )}
       </div>
 
-      {/* FORMULARIO: REGISTRAR PLANTA */}
+      {/* TOAST DE CONFIRMACIÓN DE SOLICITUD */}
+      {requestToast && (
+        <div className="absolute top-16 left-1/2 -translate-x-1/2 z-40 bg-emerald-950 text-white text-xs font-bold px-4 py-2 rounded-full shadow-xl border border-emerald-500/40 flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          <span>{requestToast}</span>
+        </div>
+      )}
+
+      {/* FORMULARIO: ENVIAR SOLICITUD AL ADMIN */}
       {tempPinCoord && (
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 bg-white/98 backdrop-blur-md rounded-3xl border border-[#E4E3D5] shadow-2xl p-5 max-w-sm w-full mx-4 animate-in zoom-in-95 duration-200">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 bg-white/98 backdrop-blur-md rounded-3xl border border-[#E4E3D5] shadow-2xl p-5 max-w-sm w-full mx-4 animate-in zoom-in-95 duration-200 max-h-[88%] overflow-y-auto">
           <div className="flex items-center justify-between pb-2 border-b border-[#E4E3D5] mb-3">
             <div className="flex items-center gap-2">
               <div className="p-1.5 bg-[#E7F4E4] rounded-xl text-[#3E7E36]">
                 <Leaf className="w-4 h-4" />
               </div>
-              <h4 className="text-sm font-black font-heading text-[#202B1D]">
-                Nuevo Objetivo en Huancayo
-              </h4>
+              <div>
+                <h4 className="text-sm font-black font-heading text-[#202B1D] leading-tight">
+                  Enviar Solicitud en Campo
+                </h4>
+                <p className="text-[10px] text-[#5C6856]">
+                  Será revisada por el administrador para crear una misión global
+                </p>
+              </div>
             </div>
             <button
               onClick={() => setTempPinCoord(null)}
@@ -744,34 +666,113 @@ export const MapExplorer: React.FC = () => {
             </button>
           </div>
 
-          <p className="text-xs text-[#5C6856] mb-3">
+          <p className="text-[11px] text-[#5C6856] mb-3">
             Coordenadas: <strong>{tempPinCoord.lat.toFixed(4)}, {tempPinCoord.lng.toFixed(4)}</strong>
           </p>
 
-          <div className="flex flex-col gap-2.5 mb-4">
+          <div className="space-y-3 mb-4">
+            <div>
+              <label className="text-[11px] font-bold text-[#202B1D] block mb-1.5">
+                ¿Qué deseas reportar en esta ubicación?
+              </label>
+              <div className="grid grid-cols-3 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setRequestType("new_plant")}
+                  className={`flex flex-col items-center gap-1 p-2 rounded-xl border text-[10px] font-bold transition-all cursor-pointer ${
+                    requestType === "new_plant"
+                      ? "bg-emerald-50 border-emerald-500 text-emerald-800 shadow-xs"
+                      : "bg-[#FAF9F3] border-[#E4E3D5] text-[#5C6856] hover:bg-stone-100"
+                  }`}
+                >
+                  <Leaf className="w-3.5 h-3.5" />
+                  <span>Nueva Planta</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRequestType("urgent_watering")}
+                  className={`flex flex-col items-center gap-1 p-2 rounded-xl border text-[10px] font-bold transition-all cursor-pointer ${
+                    requestType === "urgent_watering"
+                      ? "bg-amber-50 border-amber-500 text-amber-800 shadow-xs"
+                      : "bg-[#FAF9F3] border-[#E4E3D5] text-[#5C6856] hover:bg-stone-100"
+                  }`}
+                >
+                  <Droplets className="w-3.5 h-3.5" />
+                  <span>Riego Urgente</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRequestType("care_task")}
+                  className={`flex flex-col items-center gap-1 p-2 rounded-xl border text-[10px] font-bold transition-all cursor-pointer ${
+                    requestType === "care_task"
+                      ? "bg-sky-50 border-sky-500 text-sky-800 shadow-xs"
+                      : "bg-[#FAF9F3] border-[#E4E3D5] text-[#5C6856] hover:bg-stone-100"
+                  }`}
+                >
+                  <Ruler className="w-3.5 h-3.5" />
+                  <span>Tarea Cuidado</span>
+                </button>
+              </div>
+            </div>
+
             <div>
               <label className="text-[11px] font-bold text-[#202B1D] block mb-1">
-                Nombre de la planta o reto:
+                {requestType === "new_plant"
+                  ? "Nombre de la planta o especie"
+                  : requestType === "urgent_watering"
+                  ? "Planta que necesita riego urgente"
+                  : "Planta y tarea requerida (poda, tutor, abono)"}
               </label>
               <input
                 type="text"
-                placeholder="Ej. Cantuta, Sauco, Reto de siembra..."
+                placeholder={
+                  requestType === "new_plant"
+                    ? "Ej: Quinual joven, Retama..."
+                    : requestType === "urgent_watering"
+                    ? "Ej: Colle seco en parque..."
+                    : "Ej: Quinual requiere poda / medición"
+                }
                 value={newPinName}
                 onChange={(e) => setNewPinName(e.target.value)}
                 className="w-full text-xs px-3 py-2 rounded-xl border border-[#E4E3D5] bg-[#FAF9F3] focus:outline-none focus:ring-2 focus:ring-[#3E7E36]"
               />
             </div>
+
             <div>
               <label className="text-[11px] font-bold text-[#202B1D] block mb-1">
-                Detalles de la ubicación:
+                Detalle / Observación
               </label>
               <input
                 type="text"
-                placeholder="Ej. Frente al colegio, parque o ribera..."
+                placeholder="Ej: Ubicado cerca al sendero principal..."
                 value={newPinDesc}
                 onChange={(e) => setNewPinDesc(e.target.value)}
                 className="w-full text-xs px-3 py-2 rounded-xl border border-[#E4E3D5] bg-[#FAF9F3] focus:outline-none focus:ring-2 focus:ring-[#3E7E36]"
               />
+            </div>
+
+            <div>
+              <label className="text-[11px] font-bold text-[#202B1D] block mb-1">
+                Evidencia fotográfica (opcional)
+              </label>
+              <label className="flex items-center justify-center gap-2 w-full px-3 py-2 rounded-xl border border-dashed border-[#3E7E36]/40 bg-[#FAF9F3] hover:bg-[#E7F4E4]/50 text-[11px] font-bold text-[#3E7E36] cursor-pointer">
+                <Camera className="w-3.5 h-3.5" />
+                <span>{newPinPhoto ? "Foto adjuntada ✓ (cambiar)" : "Adjuntar foto de campo"}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      if (typeof reader.result === "string") setNewPinPhoto(reader.result);
+                    };
+                    reader.readAsDataURL(file);
+                  }}
+                />
+              </label>
             </div>
           </div>
 
@@ -785,10 +786,89 @@ export const MapExplorer: React.FC = () => {
             <button
               onClick={handleSaveCustomPin}
               disabled={!newPinName.trim()}
-              className="px-4 py-2 text-xs font-black font-heading text-white bg-[#3E7E36] hover:bg-[#2E6228] disabled:opacity-50 rounded-xl shadow-xs active:scale-95 transition-transform"
+              className="px-4 py-2 text-xs font-black font-heading text-white bg-[#3E7E36] hover:bg-[#2E6228] disabled:opacity-50 rounded-xl shadow-xs active:scale-95 transition-transform cursor-pointer"
             >
-              Plantar y Verificar (+25 pts)
+              Enviar Solicitud
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: MIS SOLICITUDES ENVIADAS */}
+      {showRequestsModal && (
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 bg-white/98 backdrop-blur-md rounded-3xl border border-[#E4E3D5] shadow-2xl p-5 max-w-md w-full mx-4 max-h-[82%] flex flex-col animate-in zoom-in-95 duration-200">
+          <div className="flex items-center justify-between pb-3 border-b border-[#E4E3D5] mb-3">
+            <div className="flex items-center gap-2">
+              <div className="p-1.5 bg-emerald-50 rounded-xl text-emerald-700">
+                <ClipboardList className="w-4 h-4" />
+              </div>
+              <div>
+                <h4 className="text-sm font-black font-heading text-[#202B1D]">
+                  Mis Solicitudes de Mapeo
+                </h4>
+                <p className="text-[10px] text-[#5C6856]">
+                  Estado de tus reportes revisados por el administrador
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => setShowRequestsModal(false)}
+              className="text-stone-400 hover:text-stone-700 p-1 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="flex-1 overflow-y-auto space-y-2.5 pr-1">
+            {submissionRequests.filter((r) => !currentUser || r.submittedByEmail === currentUser.email).length === 0 ? (
+              <div className="text-center py-8 text-xs text-slate-500">
+                Aún no has enviado solicitudes. Arrastra tu avatar por el mapa o toca{" "}
+                <strong className="text-emerald-700">+ Registrar Planta</strong> para reportar una especie o tarea.
+              </div>
+            ) : (
+              submissionRequests
+                .filter((r) => !currentUser || r.submittedByEmail === currentUser.email)
+                .map((req) => (
+                  <div
+                    key={req.id}
+                    className="p-3 rounded-2xl border border-slate-200 bg-slate-50/70 flex items-start justify-between gap-2.5"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 mb-1">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700">
+                          {req.requestType === "urgent_watering"
+                            ? "💧 Riego Urgente"
+                            : req.requestType === "care_task"
+                            ? "📏 Tarea Cuidado"
+                            : "🌱 Nueva Planta"}
+                        </span>
+                      </div>
+                      <h5 className="text-xs font-black text-slate-900 truncate">{req.name}</h5>
+                      <p className="text-[11px] text-slate-600 line-clamp-2">{req.description}</p>
+                    </div>
+                    <span
+                      className={`shrink-0 text-[10px] font-black px-2.5 py-1 rounded-full flex items-center gap-1 ${
+                        req.status === "approved"
+                          ? "bg-emerald-100 text-emerald-800"
+                          : req.status === "rejected"
+                          ? "bg-rose-100 text-rose-700"
+                          : "bg-amber-100 text-amber-800"
+                      }`}
+                    >
+                      {req.status === "approved" && <CheckCircle2 className="w-3 h-3" />}
+                      {req.status === "rejected" && <XCircle className="w-3 h-3" />}
+                      {req.status === "pending" && <Clock className="w-3 h-3" />}
+                      <span>
+                        {req.status === "approved"
+                          ? "Aprobada"
+                          : req.status === "rejected"
+                          ? "Rechazada"
+                          : "Pendiente"}
+                      </span>
+                    </span>
+                  </div>
+                ))
+            )}
           </div>
         </div>
       )}

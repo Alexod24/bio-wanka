@@ -13,7 +13,8 @@ import {
   Sparkles,
   CheckCircle2,
   X,
-  Calendar
+  Calendar,
+  Camera
 } from "lucide-react";
 import { useGame } from "@/context/GameContext";
 
@@ -36,109 +37,11 @@ export interface CommunityMember {
   isCurrentUser?: boolean;
 }
 
-const INITIAL_COMMUNITY_MEMBERS: CommunityMember[] = [
-  {
-    id: "member-1",
-    name: "Mateo Quispealaya",
-    role: "Líder de Brigada Ecológica",
-    institution: "Colegio Santa Isabel",
-    district: "Huancayo Centro",
-    rankTitle: "Maestro Guardián Wanka",
-    rankTier: "maestro",
-    points: 245,
-    plantsVerified: 5,
-    badgesCount: 4,
-    bannerBg: "bg-gradient-to-br from-[#F8F2DC] via-[#FDE68A]/50 to-[#F3E5AB]",
-    avatarUrl: "/assets/avatar-mateo.jpg",
-    featuredSpecies: "Quinual (Polylepis)",
-    bio: "Coordinador estudiantil de monitoreo de bosques altoandinos en Torre Torre y Ocopilla.",
-    joinedDate: "Marzo 2026",
-  },
-  {
-    id: "member-2",
-    name: "Valeria Chamorro",
-    role: "Investigadora Escolar",
-    institution: "I.E. Nuestra Señora del Rosario",
-    district: "El Tambo",
-    rankTitle: "Maestro Guardián Wanka",
-    rankTier: "maestro",
-    points: 210,
-    plantsVerified: 5,
-    badgesCount: 4,
-    bannerBg: "bg-gradient-to-br from-[#EDE8F8] via-[#DDD6FE]/60 to-[#E0E7FF]",
-    avatarUrl: "/assets/member-valeria.svg",
-    featuredSpecies: "Cantuta Sagrada",
-    bio: "Especialista en registro fotográfico y catalogación de arbustos florales nativos del Mantaro.",
-    joinedDate: "Marzo 2026",
-  },
-  {
-    id: "member-3",
-    name: "Prof. Carlos Huaylinos",
-    role: "Docente Mentor Ambiental",
-    institution: "Red de Docentes del Mantaro",
-    district: "San Carlos · Huancayo",
-    rankTitle: "Mentor Científico",
-    rankTier: "mentor",
-    points: 195,
-    plantsVerified: 5,
-    badgesCount: 4,
-    bannerBg: "bg-gradient-to-br from-[#E0F2FE] via-[#BAE6FD]/50 to-[#DBEAFE]",
-    avatarUrl: "/assets/member-carlos.svg",
-    featuredSpecies: "Colli Protector",
-    bio: "Biólogo y docente asesor en proyectos de ciencia ciudadana y conservación de cuencas en el río Shullcas.",
-    joinedDate: "Febrero 2026",
-  },
-  {
-    id: "member-4",
-    name: "Sebastián Inga",
-    role: "Monitor de Reforestación",
-    institution: "Colegio Salesiano Santa Rosa",
-    district: "El Tambo",
-    rankTitle: "Protector de Bosques",
-    rankTier: "protector",
-    points: 165,
-    plantsVerified: 4,
-    badgesCount: 3,
-    bannerBg: "bg-gradient-to-br from-[#DFF5E3] via-[#BBF7D0]/50 to-[#D1FAE5]",
-    avatarUrl: "/assets/member-sebastian.svg",
-    featuredSpecies: "Quishuar Andino",
-    bio: "Guardián activo del Parque de la Identidad Wanka y promotor de viveros escolares.",
-    joinedDate: "Abril 2026",
-  },
-  {
-    id: "member-5",
-    name: "Luciana Párraga",
-    role: "Voluntaria de Campo",
-    institution: "I.E. Politécnico Regional del Centro",
-    district: "Chilca",
-    rankTitle: "Protector de Bosques",
-    rankTier: "protector",
-    points: 135,
-    plantsVerified: 3,
-    badgesCount: 3,
-    bannerBg: "bg-gradient-to-br from-[#FCE7F3] via-[#FBCFE8]/50 to-[#FFE4E6]",
-    avatarUrl: "/assets/member-luciana.svg",
-    featuredSpecies: "Muña Silvestre",
-    bio: "Investigadora de plantas medicinales y aromáticas tradicionales del sur de Huancayo.",
-    joinedDate: "Abril 2026",
-  },
-  {
-    id: "member-6",
-    name: "Diego Vilcapoma",
-    role: "Explorador Botánico",
-    institution: "Colegio Claretiano",
-    district: "San Antonio",
-    rankTitle: "Explorador Verde",
-    rankTier: "explorador",
-    points: 85,
-    plantsVerified: 2,
-    badgesCount: 2,
-    bannerBg: "bg-gradient-to-br from-[#E0E7FF] via-[#C7D2FE]/50 to-[#EDE9FE]",
-    avatarUrl: "/assets/member-diego.svg",
-    featuredSpecies: "Cantuta Sagrada",
-    bio: "Apasionado por la cartografía satelital y el mapeo de especies nativas en parques urbanos.",
-    joinedDate: "Mayo 2026",
-  },
+const BANNER_GRADIENTS = [
+  "bg-gradient-to-br from-[#DFF5E3] via-[#A7F3D0]/60 to-[#E7F4E4]",
+  "bg-gradient-to-br from-[#F8F2DC] via-[#FDE68A]/50 to-[#F3E5AB]",
+  "bg-gradient-to-br from-[#E0F2FE] via-[#BAE6FD]/50 to-[#DBEAFE]",
+  "bg-gradient-to-br from-[#EDE8F8] via-[#DDD6FE]/60 to-[#E0E7FF]",
 ];
 
 interface CommunitySectionProps {
@@ -146,49 +49,55 @@ interface CommunitySectionProps {
 }
 
 export const CommunitySection: React.FC<CommunitySectionProps> = ({ variant = "dashboard" }) => {
-  const { currentUser, stats } = useGame();
-  const [selectedFilter, setSelectedFilter] = useState<"todos" | "maestro" | "protector" | "mentor">("todos");
+  const { currentUser, isAuthenticated, communityAccounts, updateAvatar } = useGame();
+  const [selectedFilter, setSelectedFilter] = useState<"todos" | "maestro" | "protector" | "explorador">("todos");
   const [selectedMemberModal, setSelectedMemberModal] = useState<CommunityMember | null>(null);
 
-  // Calculate current user unlocked badges
-  const userBadgesCount = [
-    stats.points >= 20,
-    stats.points >= 50,
-    stats.points >= 100,
-    stats.points >= 200,
-  ].filter(Boolean).length;
+  // Build real registered members list from GameContext accounts
+  const allMembers: CommunityMember[] = communityAccounts
+    .map((acc, idx) => {
+      const pts = acc.stats?.points ?? 0;
+      const plants = acc.stats?.knownPlantsCount ?? 0;
+      const badges = [pts >= 20, pts >= 50, pts >= 100, pts >= 200].filter(Boolean).length;
+      const rankTier: CommunityMember["rankTier"] =
+        pts >= 200 ? "maestro" : pts >= 120 ? "protector" : "explorador";
+      const isMe =
+        isAuthenticated &&
+        currentUser?.email?.toLowerCase() === acc.email.toLowerCase();
 
-  const userRankTier: CommunityMember["rankTier"] =
-    stats.points >= 200
-      ? "maestro"
-      : stats.points >= 120
-      ? "protector"
-      : "explorador";
-
-  // Build dynamic member entry for logged-in user (Geraldine)
-  const currentUserMember: CommunityMember = {
-    id: "current-user-geraldine",
-    name: currentUser?.name || "Geraldine Huamán",
-    role: "Exploradora Activa (Tú)",
-    institution: currentUser?.school || "Colegio Santa Isabel - Huancayo",
-    district: "Huancayo Centro",
-    rankTitle: stats.levelName,
-    rankTier: userRankTier,
-    points: stats.points,
-    plantsVerified: stats.knownPlantsCount,
-    badgesCount: userBadgesCount,
-    bannerBg: "bg-gradient-to-br from-[#DFF5E3] via-[#A7F3D0]/60 to-[#E7F4E4]",
-    avatarUrl: currentUser?.avatarUrl || "/assets/avatar-geraldine.png",
-    featuredSpecies: stats.knownPlantsCount > 0 ? "Cantuta Verificada" : "En expedición activa",
-    bio: "Estudiante exploradora de BioWanka verificando la biodiversidad nativa de Huancayo en tiempo real.",
-    joinedDate: "Mayo 2026",
-    isCurrentUser: true,
-  };
-
-  // Combine and sort by points descending (Top Rank Leaderboard)
-  const allMembers = [...INITIAL_COMMUNITY_MEMBERS, currentUserMember].sort(
-    (a, b) => b.points - a.points
-  );
+      return {
+        id: acc.email,
+        name: acc.name,
+        role:
+          acc.role === "admin"
+            ? isMe
+              ? "Administradora · Líder BioWanka (Tú)"
+              : "Administradora · Líder BioWanka"
+            : isMe
+            ? "Explorador Activo (Tú)"
+            : "Explorador Comunitario",
+        institution: acc.school || "Explorador Independiente - Huancayo",
+        district: acc.city || "Huancayo, Junín",
+        rankTitle: acc.stats?.levelName || "Semilla Dormida",
+        rankTier,
+        points: pts,
+        plantsVerified: plants,
+        badgesCount: badges,
+        bannerBg:
+          acc.role === "admin"
+            ? "bg-gradient-to-br from-[#F8F2DC] via-[#FDE68A]/50 to-[#DFF5E3]"
+            : BANNER_GRADIENTS[idx % BANNER_GRADIENTS.length],
+        avatarUrl: acc.avatarUrl,
+        featuredSpecies: plants > 0 ? `${plants} especie(s) verificada(s)` : "En expedición activa",
+        bio:
+          acc.role === "admin"
+            ? "Coordinadora y administradora de BioWanka validando registros botánicos ciudadanos en el Valle del Mantaro."
+            : "Miembro registrado de BioWanka explorando y conservando la flora nativa de Huancayo.",
+        joinedDate: "2026",
+        isCurrentUser: isMe,
+      };
+    })
+    .sort((a, b) => b.points - a.points);
 
   const filteredMembers = allMembers.filter(
     (m) => selectedFilter === "todos" || m.rankTier === selectedFilter
@@ -236,10 +145,10 @@ export const CommunitySection: React.FC<CommunitySectionProps> = ({ variant = "d
           {/* Filter Pills */}
           <div className="flex flex-wrap items-center gap-2">
             {[
-              { id: "todos", label: "Todos" },
+              { id: "todos", label: `Todos (${allMembers.length})` },
               { id: "maestro", label: "Top Maestros" },
               { id: "protector", label: "Protectores" },
-              { id: "mentor", label: "Mentores" },
+              { id: "explorador", label: "Exploradores" },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -260,6 +169,11 @@ export const CommunitySection: React.FC<CommunitySectionProps> = ({ variant = "d
         {/* AVATAR-CENTRIC PROFILE CARDS GRID                            */}
         {/* ============================================================ */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredMembers.length === 0 && (
+            <div className="col-span-full bg-white rounded-3xl border border-slate-200 p-8 text-center text-xs text-slate-500">
+              Aún no hay miembros en este rango. ¡Completa misiones en el mapa para alcanzarlo!
+            </div>
+          )}
           {filteredMembers.map((member) => {
             const rankPosition = allMembers.findIndex((m) => m.id === member.id) + 1;
             const isTopThree = rankPosition <= 3;
@@ -394,7 +308,7 @@ export const CommunitySection: React.FC<CommunitySectionProps> = ({ variant = "d
               </div>
 
               <div className="px-6 pb-6 -mt-14 flex flex-col items-center text-center relative z-10">
-                <div className="w-28 h-28 rounded-[2rem] bg-white p-1.5 shadow-xl mb-3">
+                <div className="w-28 h-28 rounded-[2rem] bg-white p-1.5 shadow-xl mb-3 relative">
                   <div className="w-full h-full rounded-[1.6rem] overflow-hidden bg-slate-100">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -403,6 +317,33 @@ export const CommunitySection: React.FC<CommunitySectionProps> = ({ variant = "d
                       className="w-full h-full object-cover"
                     />
                   </div>
+                  {selectedMemberModal.isCurrentUser && (
+                    <label
+                      title="Cambiar foto de perfil"
+                      className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-[#1D5B34] hover:bg-[#164627] text-white flex items-center justify-center shadow-md ring-2 ring-white cursor-pointer transition-transform active:scale-95"
+                    >
+                      <Camera className="w-4 h-4" />
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          const reader = new FileReader();
+                          reader.onload = () => {
+                            if (typeof reader.result === "string") {
+                              updateAvatar(reader.result);
+                              setSelectedMemberModal((prev) =>
+                                prev ? { ...prev, avatarUrl: reader.result as string } : null
+                              );
+                            }
+                          };
+                          reader.readAsDataURL(file);
+                        }}
+                      />
+                    </label>
+                  )}
                 </div>
 
                 <span

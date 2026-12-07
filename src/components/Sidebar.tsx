@@ -14,7 +14,8 @@ import {
   ChevronRight,
   ChevronLeft,
   Users,
-  Gamepad2
+  Gamepad2,
+  ShieldCheck
 } from "lucide-react";
 import { useGame } from "@/context/GameContext";
 
@@ -33,7 +34,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const pathname = usePathname();
   const router = useRouter();
-  const { logout } = useGame();
+  const { logout, isAdmin, submissionRequests } = useGame();
+  const pendingCount = submissionRequests.filter((r) => r.status === "pending").length;
 
   // Allows both hover expansion and manual pin/toggle
   const [isHovered, setIsHovered] = useState(false);
@@ -78,6 +80,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
       icon: Gamepad2,
       isExternal: false,
     },
+    ...(isAdmin
+      ? [
+          {
+            id: "admin",
+            label: pendingCount > 0 ? `Panel Admin (${pendingCount})` : "Panel Admin",
+            icon: ShieldCheck,
+            isExternal: false,
+          },
+        ]
+      : []),
     {
       id: "perfil",
       label: "Inicio / Portada",

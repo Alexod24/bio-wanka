@@ -3,12 +3,13 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Sidebar } from "@/components/Sidebar";
-import { MapExplorer } from "@/components/MapExplorer";
+import { MapMissionsWorkspace } from "@/components/MapMissionsWorkspace";
 import { VerificationModal } from "@/components/VerificationModal";
 import { CommunitySection } from "@/components/CommunitySection";
 import { GamesSection } from "@/components/GamesSection";
 import { OnboardingTour } from "@/components/OnboardingTour";
 import { WisdomTree } from "@/components/WisdomTree";
+import { AdminPanel } from "@/components/AdminPanel";
 import { NATIVE_PLANTS, CURRENT_MISSION } from "@/data/mockData";
 import { Plant } from "@/types";
 import { 
@@ -37,7 +38,8 @@ import {
   CloudOff,
   Compass,
   Smile,
-  Frown
+  Frown,
+  Camera
 } from "lucide-react";
 import { useGame, DEFAULT_CREDENTIALS } from "@/context/GameContext";
 
@@ -49,8 +51,13 @@ export default function ExploraPage() {
     verifyAndCompleteObjective, 
     isObjectiveCompleted, 
     resetProgress,
-    logout
+    logout,
+    updateAvatar,
+    isAdmin,
+    submissionRequests
   } = useGame();
+
+  const pendingAdminCount = submissionRequests.filter((r) => r.status === "pending").length;
 
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -219,6 +226,7 @@ export default function ExploraPage() {
                 {activeSection === "catalogo" && "Catálogo Nativo"}
                 {activeSection === "comunidad" && "Comunidad & Rangos"}
                 {activeSection === "juega" && "Juega · Minijuegos"}
+                {activeSection === "admin" && "Panel de Administración"}
               </h1>
             </div>
           </div>
@@ -297,8 +305,8 @@ export default function ExploraPage() {
                 <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full overflow-hidden bg-[#D5E6FB] border border-white shadow-xs shrink-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={currentUser?.avatarUrl || "/assets/avatar-geraldine.png"}
-                    alt={currentUser?.name || "Geraldine"}
+                    src={currentUser?.avatarUrl || "/assets/avatar-default.svg"}
+                    alt={currentUser?.name || "Explorador"}
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -322,6 +330,27 @@ export default function ExploraPage() {
                     <span>Puntaje verificado:</span>
                     <span className="text-emerald-600 font-black">{stats.points} pts</span>
                   </div>
+                  <label className="w-full py-2 mb-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-xs font-extrabold text-emerald-800 flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+                    <Camera className="w-3.5 h-3.5" />
+                    <span>Cambiar foto de perfil</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          if (typeof reader.result === "string") {
+                            updateAvatar(reader.result);
+                            setShowUserDropdown(false);
+                          }
+                        };
+                        reader.readAsDataURL(file);
+                      }}
+                    />
+                  </label>
                   <button
                     onClick={logout}
                     className="w-full py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-xs font-extrabold text-[#18181A] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
@@ -348,6 +377,17 @@ export default function ExploraPage() {
               { id: "catalogo", label: "Catálogo Nativo" },
               { id: "comunidad", label: "Comunidad" },
               { id: "juega", label: "Juega · 2D" },
+              ...(isAdmin
+                ? [
+                    {
+                      id: "admin",
+                      label:
+                        pendingAdminCount > 0
+                          ? `Panel Admin (${pendingAdminCount})`
+                          : "Panel Admin",
+                    },
+                  ]
+                : []),
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -600,140 +640,9 @@ export default function ExploraPage() {
           )}
 
           {/* ========================================================== */}
-          {/* SECCIÓN 2: MAPA SATELITAL + TAREAS Y MISIONES              */}
+          {/* SECCIÓN 2: MAPA SATELITAL (65%) + PANEL DE MISIONES (35%)  */}
           {/* ========================================================== */}
-          {activeSection === "mapa" && (
-            <div className="flex flex-col gap-6 animate-in fade-in duration-300 pb-6">
-              <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 lg:gap-8 items-start">
-                
-                {/* Left Column (8 cols): Interactive Satellite Map */}
-                <div className="xl:col-span-8 flex flex-col gap-3.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h2 className="text-lg sm:text-xl font-black font-heading text-[#18181A] tracking-tight">
-                        Mapa Satelital de Huancayo
-                      </h2>
-                      <p className="text-xs text-slate-500">
-                        Explora los puntos verdes o haz clic en el mapa para registrar un nuevo ejemplar nativo.
-                      </p>
-                    </div>
-                    <span className="text-xs font-extrabold bg-[#DFF5E3] text-[#15803D] px-3.5 py-1 rounded-full">
-                      GPS Activo · Valle del Mantaro
-                    </span>
-                  </div>
-
-                  <MapExplorer />
-                </div>
-
-                {/* Right Column (4 cols): Field Tasks & Active Missions */}
-                <div className="xl:col-span-4 flex flex-col gap-5">
-                  
-                  {/* Dark Promo Card: Misión Principal Cantuta */}
-                  <div id="tour-validation-card" className="relative bg-[#18181A] text-white rounded-[2.2rem] p-6 sm:p-7 flex flex-col justify-between min-h-[250px] overflow-hidden shadow-xl">
-                    <div className="absolute -bottom-8 -right-6 w-44 h-44 pointer-events-none opacity-25">
-                      <div className="w-36 h-24 rounded-2xl border border-white/60 transform rotate-[-18deg] translate-x-4 translate-y-6" />
-                      <div className="w-36 h-24 rounded-2xl border border-white/40 transform rotate-[-8deg] translate-x-8 -translate-y-8" />
-                    </div>
-
-                    <div className="relative z-10">
-                      <span className="inline-block text-[10px] font-black uppercase tracking-widest text-emerald-300 bg-white/10 px-3 py-1 rounded-full mb-3">
-                        Misión Destacada de Campo
-                      </span>
-                      <h3 className="text-xl sm:text-2xl font-black font-heading leading-snug tracking-tight mb-2.5">
-                        ¡Gana{" "}
-                        <span className="inline-block px-3 py-0.5 mx-0.5 rounded-xl border border-white/60 bg-white/10 text-[#93C5FD] transform -rotate-6 text-lg sm:text-xl shadow-xs">
-                          +{CURRENT_MISSION.points} pts
-                        </span>{" "}
-                        con la Misión Cantuta!
-                      </h3>
-                      <p className="text-xs text-zinc-300 leading-relaxed">
-                        {CURRENT_MISSION.description} Valida tu hallazgo con el código <strong className="text-white">BIOWANKA</strong>.
-                      </p>
-                    </div>
-
-                    <div className="relative z-10 pt-5 mt-auto flex items-center justify-between gap-3">
-                      <button
-                        onClick={() => setShowMissionVerification(true)}
-                        disabled={isMissionDone}
-                        className={`px-5 py-3 rounded-full text-xs font-black font-heading transition-all shadow-md cursor-pointer active:scale-95 ${
-                          isMissionDone
-                            ? "bg-emerald-400/20 text-emerald-300 border border-emerald-400/40"
-                            : "bg-[#B9D5FD] hover:bg-[#93C5FD] text-[#18181A]"
-                        }`}
-                      >
-                        {isMissionDone ? "✓ Misión Verificada" : "Verificar Misión Ahora"}
-                      </button>
-
-                      <div className="w-12 h-12 rounded-2xl overflow-hidden border border-white/15 shrink-0">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={CURRENT_MISSION.imageUrl || "/assets/cantuta-mission.jpg"}
-                          alt="Cantuta"
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Lista de Tareas y Objetivos Botánicos */}
-                  <div className="bg-[#F4F6F9] rounded-[2rem] p-5 border border-slate-200/70">
-                    <div className="flex items-center justify-between mb-3.5">
-                      <h3 className="text-sm font-black font-heading text-[#18181A]">
-                        Tareas de Exploración en Huancayo
-                      </h3>
-                      <span className="text-[11px] font-extrabold text-[#15803D] bg-[#DFF5E3] px-2.5 py-0.5 rounded-full">
-                        {stats.knownPlantsCount}/{NATIVE_PLANTS.length} listas
-                      </span>
-                    </div>
-
-                    <div className="flex flex-col gap-2.5 max-h-[290px] overflow-y-auto pr-1">
-                      {NATIVE_PLANTS.map((plant) => {
-                        const done = stats.discoveredPlantIds.includes(plant.id);
-                        return (
-                          <div
-                            key={plant.id}
-                            onClick={() => {
-                              if (!done) setVerifyingPlant(plant);
-                              else setSelectedPlant(plant);
-                            }}
-                            className="bg-white rounded-2xl p-3 border border-slate-200/80 hover:border-[#18181A] transition-all flex items-center justify-between gap-3 cursor-pointer"
-                          >
-                            <div className="flex items-center gap-3 min-w-0">
-                              <img
-                                src={plant.imageUrl}
-                                alt={plant.name}
-                                className="w-10 h-10 rounded-xl object-cover shrink-0"
-                              />
-                              <div className="min-w-0">
-                                <p className="text-xs font-black text-[#18181A] truncate">
-                                  Verificar {plant.name}
-                                </p>
-                                <p className="text-[10px] font-semibold text-slate-400 truncate">
-                                  📍 {plant.locationHuancayo}
-                                </p>
-                              </div>
-                            </div>
-
-                            <span
-                              className={`shrink-0 px-2.5 py-1 rounded-full text-[10px] font-black ${
-                                done
-                                  ? "bg-[#DFF5E3] text-[#15803D]"
-                                  : "bg-slate-100 text-[#18181A]"
-                              }`}
-                            >
-                              {done ? "✓ Hecho" : `+${plant.pointsReward} pts`}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                </div>
-
-              </div>
-            </div>
-          )}
+          {activeSection === "mapa" && <MapMissionsWorkspace />}
 
           {/* ========================================================== */}
           {/* SECCIÓN 3: MIS PROGRESOS & ESTADÍSTICAS (3 CARDS PASTEL)   */}
@@ -1049,6 +958,12 @@ export default function ExploraPage() {
           {activeSection === "juega" && (
             <div className="pb-6">
               <GamesSection variant="dashboard" />
+            </div>
+          )}
+
+          {activeSection === "admin" && isAdmin && (
+            <div className="animate-in fade-in duration-300">
+              <AdminPanel />
             </div>
           )}
 
