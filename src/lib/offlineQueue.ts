@@ -85,12 +85,18 @@ export async function getPendingOfflineCount(): Promise<number> {
   }
 }
 
+function getCleanSupabaseBaseUrl(): string | null {
+  const raw = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!raw) return null;
+  return raw.trim().replace(/\/rest\/v1\/?$/i, "").replace(/\/+$/, "");
+}
+
 /**
  * Descarga todos los avistamientos registrados en la nube (Supabase) para mostrarlos en el mapa compartido.
  */
 export async function fetchCloudSightings(): Promise<OfflineSightingRecord[]> {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const supabaseUrl = getCleanSupabaseBaseUrl();
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
 
   if (!supabaseUrl || !supabaseKey) return [];
   if (typeof navigator !== "undefined" && !navigator.onLine) return [];
@@ -144,8 +150,8 @@ export async function fetchCloudSightings(): Promise<OfflineSightingRecord[]> {
  * o lo marca como sincronizado en el almacenamiento local/IndexedDB.
  */
 async function uploadToCloudIfConfigured(record: OfflineSightingRecord): Promise<void> {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const supabaseUrl = getCleanSupabaseBaseUrl();
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
 
   if (supabaseUrl && supabaseKey) {
     await fetch(`${supabaseUrl}/rest/v1/plant_sightings`, {
