@@ -207,21 +207,19 @@ export const TreeLevelsPanel: React.FC<TreeLevelsPanelProps> = ({
                   : "bg-slate-50/80 border-slate-200/80 opacity-80"
               }`}
             >
-              <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-white border border-slate-100 mb-2 flex items-center justify-center">
+              <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-white border border-slate-100 mb-2 flex items-center justify-center">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={stage.imageUrl}
                   alt={`Nivel ${stage.level} ${stage.name}`}
                   className={`w-full h-full object-contain mix-blend-multiply transition-all ${
-                    isUnlocked ? "" : "grayscale contrast-75 opacity-40"
+                    isUnlocked ? "" : "grayscale contrast-95 opacity-75"
                   }`}
                 />
                 {!isUnlocked && (
-                  <div className="absolute inset-0 bg-slate-900/15 flex items-center justify-center">
-                    <div className="w-6 h-6 rounded-full bg-slate-900/85 text-white flex items-center justify-center shadow-xs">
-                      <Lock className="w-3 h-3" />
-                    </div>
-                  </div>
+                  <span className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-slate-700/85 text-white flex items-center justify-center shadow-2xs">
+                    <Lock className="w-2.5 h-2.5" />
+                  </span>
                 )}
                 {isUnlocked && (
                   <span className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center">

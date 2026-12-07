@@ -12,6 +12,7 @@ import {
   Plus,
 } from "lucide-react";
 import { MapExplorer } from "@/components/MapExplorer";
+import { HomeTasksModule } from "@/components/HomeTasksModule";
 import {
   CATEGORY_GUIDES,
   HUANCAYO_MISSIONS,
@@ -65,7 +66,8 @@ export const MapMissionsWorkspace: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col lg:flex-row gap-5 lg:gap-6 items-stretch animate-in fade-in duration-300 pb-6">
+    <div className="flex flex-col gap-6 animate-in fade-in duration-300 pb-6">
+      <div className="flex flex-col lg:flex-row gap-5 lg:gap-6 items-stretch">
       
       {/* LEFT COLUMN (65% ON DESKTOP): INTERACTIVE SATELLITE MAP */}
       <div className="w-full lg:w-[65%] flex flex-col gap-3">
@@ -306,6 +308,10 @@ export const MapMissionsWorkspace: React.FC = () => {
 
       </div>
 
+      </div>
+
+      {/* MÓDULO DE TAREAS EN CASA (FOTO / VIDEO) */}
+      <HomeTasksModule />
     </div>
   );
 };

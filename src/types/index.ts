@@ -8,6 +8,11 @@ export interface Plant {
   rarity?: "común" | "nativa" | "emblemática" | "en peligro";
   locationHuancayo?: string;
   pointsReward?: number;
+  huancayoImpact?: string;
+  history?: string;
+  altitudeRange?: string;
+  careTips?: string;
+  videoUrl?: string;
 }
 
 export interface Mission {

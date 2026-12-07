@@ -61,6 +61,13 @@ export const NATIVE_PLANTS: Plant[] = [
     rarity: "emblemática",
     locationHuancayo: "Torre Torre & Alturas de Ocopilla",
     pointsReward: 35,
+    altitudeRange: "3,400 – 4,500 m s.n.m.",
+    huancayoImpact:
+      "Actúa como esponja hídrica natural en las microcuencas del Shullcas y Huaytapallana, captando neblina y protegiendo laderas contra deslizamientos.",
+    history:
+      "Considerado árbol sagrado en los Andes centrales; la cultura Wanka y el Tahuantinsuyo conservaron bosques de queñua para asegurar agua limpia todo el año.",
+    careTips:
+      "Prefiere suelos bien drenados, riego moderado cada 3–4 días en plantones y cobertura de ichu contra heladas.",
   },
   {
     id: "quishuar",
@@ -72,6 +79,13 @@ export const NATIVE_PLANTS: Plant[] = [
     rarity: "nativa",
     locationHuancayo: "Parque Huamanmarca & Cajas Chico",
     pointsReward: 30,
+    altitudeRange: "3,100 – 3,900 m s.n.m.",
+    huancayoImpact:
+      "Sus flores alimentan colibríes andinos y abejas nativas en parques urbanos de Huancayo, además de estabilizar riberas y linderos agrícolas.",
+    history:
+      "En época incaica su madera incorruptible se tallaba para figuras ceremoniales y herramientas agrícolas del Valle del Mantaro.",
+    careTips:
+      "Resiste frío y viento; requiere poda ligera después de la floración y luz solar directa.",
   },
   {
     id: "cantuta",
@@ -83,6 +97,14 @@ export const NATIVE_PLANTS: Plant[] = [
     rarity: "emblemática",
     locationHuancayo: "Parque de la Identidad Huanca & Cerrito de la Libertad",
     pointsReward: 20,
+    altitudeRange: "2,800 – 3,800 m s.n.m.",
+    huancayoImpact:
+      "Embellece corredores ecológicos urbanos y sostiene poblaciones de polinizadores locales como el picaflor gigante en el Cerrito de la Libertad.",
+    history:
+      "Flor sagrada de los Incas y Flor Nacional del Perú; en Huancayo adorna festividades tradicionales y simboliza identidad andina.",
+    careTips:
+      "Riego cada 2–3 días en verano seco, suelo fértil con compost y exposición solar parcial o plena.",
+    videoUrl: "https://www.youtube.com/embed/ZaYo5tR4Tns",
   },
   {
     id: "colli",
@@ -94,6 +116,13 @@ export const NATIVE_PLANTS: Plant[] = [
     rarity: "nativa",
     locationHuancayo: "Quebrada Las Trancas & Palián",
     pointsReward: 25,
+    altitudeRange: "3,000 – 3,800 m s.n.m.",
+    huancayoImpact:
+      "Principal aliado en la reforestación de las riberas del río Shullcas: frena la erosión y forma cortinas rompevientos naturales.",
+    history:
+      "Utilizado históricamente por agricultores del Mantaro como cerco vivo protector de cultivos frente a las heladas nocturnas.",
+    careTips:
+      "Muy resistente a sequías una vez establecido; regar en la base durante el primer año.",
   },
   {
     id: "muna",
@@ -105,6 +134,13 @@ export const NATIVE_PLANTS: Plant[] = [
     rarity: "común",
     locationHuancayo: "Cerrito de la Libertad & Huari",
     pointsReward: 15,
+    altitudeRange: "2,700 – 3,600 m s.n.m.",
+    huancayoImpact:
+      "Cubre suelos degradados protegiéndolos de la lluvia intensa y funciona como repelente natural de plagas en biohuertos escolares.",
+    history:
+      "Planta medicinal ancestral del Valle del Mantaro usada desde tiempos prehispánicos para aliviar el soroche, digestión y conservar tubérculos.",
+    careTips:
+      "Crece rápido con luz solar y riego ligero cada 3 días; evita encharcamientos.",
   },
 ];
 

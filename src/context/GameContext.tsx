@@ -4,6 +4,12 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 import confetti from "canvas-confetti";
 
 import { type MissionCategory, type PlantMarkerData } from "@/data/mapMissions";
+import {
+  fetchAllExplorerProfiles,
+  upsertExplorerProfile,
+  fetchAllPlantRequests,
+  upsertPlantRequestToCloud,
+} from "@/lib/supabaseProfiles";
 
 export interface UserAccount {
   name: string;
@@ -312,6 +318,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           accounts[key] = { ...accounts[key], stats };
           saveStoredAccounts(accounts);
         }
+        void upsertExplorerProfile({ account: currentUser, stats });
       }
     } catch {
       // ignore
@@ -399,6 +406,12 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       localStorage.setItem("biowanka_stats", JSON.stringify(INITIAL_STATS));
     }
 
+    void upsertExplorerProfile({
+      account: newAccount,
+      password: cleanPass,
+      stats: INITIAL_STATS,
+    });
+
     return { success: true };
   };
 
@@ -421,6 +434,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       setAccountsVersion((v) => v + 1);
     }
+    void upsertExplorerProfile({ account: updatedUser, stats });
   };
 
   const communityAccounts: CommunityAccountSummary[] = React.useMemo(() => {
@@ -604,17 +618,22 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const existingStats = accounts[cleanTarget].stats || INITIAL_STATS;
         const nextPoints = existingStats.points + bonusPoints;
         const { level, name } = calculateLevel(nextPoints);
+        const updatedTargetStats: UserStats = {
+          ...existingStats,
+          points: nextPoints,
+          level,
+          levelName: name,
+        };
         accounts[cleanTarget] = {
           ...accounts[cleanTarget],
-          stats: {
-            ...existingStats,
-            points: nextPoints,
-            level,
-            levelName: name,
-          },
+          stats: updatedTargetStats,
         };
         saveStoredAccounts(accounts);
         setAccountsVersion((v) => v + 1);
+        void upsertExplorerProfile({
+          account: accounts[cleanTarget].account,
+          stats: updatedTargetStats,
+        });
       }
     }
   };
@@ -646,6 +665,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       status: "pending",
     };
     setSubmissionRequests((prev) => [newReq, ...prev]);
+    void upsertPlantRequestToCloud(newReq);
 
     // Grant +40 initial EcoPuntos for submitting a field mapping report
     awardBonusPoints(currentUser?.email, 40);
@@ -663,16 +683,17 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const assignFieldVerification = (requestId: string, inspectorName: string) => {
     const cleanInspector = inspectorName.trim() || "Equipo Botánico BioWanka";
     setSubmissionRequests((prev) =>
-      prev.map((r) =>
-        r.id === requestId
-          ? {
-              ...r,
-              status: "assigned",
-              assignedInspector: cleanInspector,
-              assignedAt: new Date().toISOString(),
-            }
-          : r
-      )
+      prev.map((r) => {
+        if (r.id !== requestId) return r;
+        const updated: PlantSubmissionRequest = {
+          ...r,
+          status: "assigned",
+          assignedInspector: cleanInspector,
+          assignedAt: new Date().toISOString(),
+        };
+        void upsertPlantRequestToCloud(updated);
+        return updated;
+      })
     );
   };
 
@@ -689,17 +710,18 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const finalQr = curation.qrCode.trim().toUpperCase() || "BIOWANKA";
 
     setSubmissionRequests((prev) =>
-      prev.map((r) =>
-        r.id === requestId
-          ? {
-              ...r,
-              status: "official",
-              scientificName: finalScientific,
-              botanicalFamily: finalFamily,
-              assignedQrCode: finalQr,
-            }
-          : r
-      )
+      prev.map((r) => {
+        if (r.id !== requestId) return r;
+        const updated: PlantSubmissionRequest = {
+          ...r,
+          status: "official",
+          scientificName: finalScientific,
+          botanicalFamily: finalFamily,
+          assignedQrCode: finalQr,
+        };
+        void upsertPlantRequestToCloud(updated);
+        return updated;
+      })
     );
 
     const badgeLabel =
@@ -781,17 +803,108 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const rejectPlantRequest = (requestId: string, reason: string) => {
     setSubmissionRequests((prev) =>
-      prev.map((r) =>
-        r.id === requestId
-          ? {
-              ...r,
-              status: "rejected",
-              rejectionReason: reason.trim() || "Registro duplicado o especie no nativa.",
-            }
-          : r
-      )
+      prev.map((r) => {
+        if (r.id !== requestId) return r;
+        const updated: PlantSubmissionRequest = {
+          ...r,
+          status: "rejected",
+          rejectionReason: reason.trim() || "Registro duplicado o especie no nativa.",
+        };
+        void upsertPlantRequestToCloud(updated);
+        return updated;
+      })
     );
   };
+
+  // Initial Cloud Sync from Supabase on mount (profiles + curation requests)
+  useEffect(() => {
+    let active = true;
+    async function syncFromSupabase() {
+      const [cloudProfiles, cloudRequests] = await Promise.all([
+        fetchAllExplorerProfiles(),
+        fetchAllPlantRequests(),
+      ]);
+      if (!active) return;
+
+      const localAccounts = loadStoredAccounts();
+      const cloudEmails = new Set(cloudProfiles.map((r) => r.email.toLowerCase()));
+
+      if (cloudProfiles.length > 0) {
+        let mergedChanged = false;
+        cloudProfiles.forEach((row) => {
+          const emailKey = row.email.toLowerCase();
+          const cloudAccount: UserAccount = normalizeNonAdminAvatar({
+            name: row.name,
+            email: emailKey,
+            school: row.school || "Explorador Independiente - Huancayo",
+            city: row.city || "Huancayo, Junín",
+            avatarUrl: row.avatar_url || DEFAULT_AVATAR_URL,
+            role: row.role === "admin" ? "admin" : "user",
+          });
+          const cloudStats: UserStats = {
+            points: row.points ?? 0,
+            maxPoints: 300,
+            level: row.level ?? 0,
+            levelName: row.level_name || calculateLevel(row.points ?? 0).name,
+            knownPlantsCount: row.known_plants_count ?? 0,
+            completedMissionsCount: row.completed_missions_count ?? 0,
+            completedObjectives: row.completed_objectives || {},
+            discoveredPlantIds: row.discovered_plant_ids || [],
+          };
+
+          const existing = localAccounts[emailKey];
+          if (!existing) {
+            localAccounts[emailKey] = {
+              account: cloudAccount,
+              password: row.password || "",
+              stats: cloudStats,
+            };
+            mergedChanged = true;
+          } else if (cloudStats.points > existing.stats.points) {
+            localAccounts[emailKey] = {
+              ...existing,
+              account: cloudAccount,
+              stats: cloudStats,
+            };
+            mergedChanged = true;
+          }
+        });
+        if (mergedChanged) {
+          saveStoredAccounts(localAccounts);
+          setAccountsVersion((v) => v + 1);
+        }
+      }
+
+      // Push any local accounts that don't exist in Supabase yet
+      Object.values(localAccounts).forEach((entry) => {
+        const emailKey = entry.account.email?.toLowerCase();
+        if (emailKey && !cloudEmails.has(emailKey)) {
+          void upsertExplorerProfile({
+            account: entry.account,
+            password: entry.password,
+            stats: entry.stats || INITIAL_STATS,
+          });
+        }
+      });
+
+      if (cloudRequests.length > 0) {
+        setSubmissionRequests((prev) => {
+          const map = new Map<string, PlantSubmissionRequest>();
+          prev.forEach((r) => map.set(r.id, r));
+          cloudRequests.forEach((r) => map.set(r.id, r));
+          return Array.from(map.values()).sort(
+            (a, b) =>
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          );
+        });
+      }
+    }
+
+    void syncFromSupabase();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const reviewPlantRequest = (
     requestId: string,
