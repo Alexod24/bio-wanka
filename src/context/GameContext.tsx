@@ -49,6 +49,12 @@ interface GameContextType {
   isAuthenticated: boolean;
   currentUser: UserAccount | null;
   login: (email: string, pass: string) => { success: boolean; error?: string };
+  register: (data: {
+    name: string;
+    email: string;
+    password: string;
+    school?: string;
+  }) => { success: boolean; error?: string };
   logout: () => void;
 
   // Gamification state
@@ -62,6 +68,44 @@ interface GameContextType {
   ) => boolean;
   isObjectiveCompleted: (id: string) => boolean;
   resetProgress: () => void;
+}
+
+interface StoredAccountEntry {
+  account: UserAccount;
+  password: string;
+  stats: UserStats;
+}
+
+const ACCOUNTS_STORAGE_KEY = "biowanka_accounts";
+
+function loadStoredAccounts(): Record<string, StoredAccountEntry> {
+  const seed: Record<string, StoredAccountEntry> = {
+    [DEFAULT_CREDENTIALS.email.toLowerCase()]: {
+      account: DEFAULT_USER,
+      password: DEFAULT_CREDENTIALS.password,
+      stats: INITIAL_STATS,
+    },
+  };
+  if (typeof window === "undefined") return seed;
+  try {
+    const raw = localStorage.getItem(ACCOUNTS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Record<string, StoredAccountEntry>;
+      return { ...seed, ...parsed };
+    }
+  } catch {
+    // fallback to seed
+  }
+  return seed;
+}
+
+function saveStoredAccounts(accounts: Record<string, StoredAccountEntry>) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(accounts));
+  } catch {
+    // ignore quota errors
+  }
 }
 
 const INITIAL_STATS: UserStats = {
@@ -118,32 +162,99 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     try {
       localStorage.setItem("biowanka_stats", JSON.stringify(stats));
+      if (isAuthenticated && currentUser?.email) {
+        const accounts = loadStoredAccounts();
+        const key = currentUser.email.toLowerCase();
+        if (accounts[key]) {
+          accounts[key] = { ...accounts[key], stats };
+          saveStoredAccounts(accounts);
+        }
+      }
     } catch {
       // ignore
     }
-  }, [stats]);
+  }, [stats, isAuthenticated, currentUser]);
 
   const login = (email: string, pass: string): { success: boolean; error?: string } => {
     const cleanEmail = email.trim().toLowerCase();
     const cleanPass = pass.trim();
 
-    if (
-      cleanEmail === DEFAULT_CREDENTIALS.email.toLowerCase() &&
-      cleanPass === DEFAULT_CREDENTIALS.password
-    ) {
+    const accounts = loadStoredAccounts();
+    const found = accounts[cleanEmail];
+
+    if (found && found.password === cleanPass) {
       setIsAuthenticated(true);
-      setCurrentUser(DEFAULT_USER);
+      setCurrentUser(found.account);
+      setStats(found.stats || INITIAL_STATS);
       if (typeof window !== "undefined") {
         localStorage.setItem("biowanka_auth", "true");
-        localStorage.setItem("biowanka_user", JSON.stringify(DEFAULT_USER));
+        localStorage.setItem("biowanka_user", JSON.stringify(found.account));
+        localStorage.setItem("biowanka_stats", JSON.stringify(found.stats || INITIAL_STATS));
       }
       return { success: true };
     }
 
     return {
       success: false,
-      error: "Credenciales incorrectas. Revisa el correo o la contraseña de prueba.",
+      error: "Credenciales incorrectas. Verifica tu correo y contraseña o crea una cuenta gratis.",
     };
+  };
+
+  const register = (data: {
+    name: string;
+    email: string;
+    password: string;
+    school?: string;
+  }): { success: boolean; error?: string } => {
+    const cleanName = data.name.trim();
+    const cleanEmail = data.email.trim().toLowerCase();
+    const cleanPass = data.password.trim();
+    const cleanSchool = data.school?.trim() || "Explorador Independiente - Huancayo";
+
+    if (cleanName.length < 2) {
+      return { success: false, error: "Por favor ingresa tu nombre completo." };
+    }
+    if (!cleanEmail.includes("@")) {
+      return { success: false, error: "Ingresa un correo electrónico válido." };
+    }
+    if (cleanPass.length < 4) {
+      return { success: false, error: "La contraseña debe tener al menos 4 caracteres." };
+    }
+
+    const accounts = loadStoredAccounts();
+    if (accounts[cleanEmail]) {
+      return {
+        success: false,
+        error: "Este correo ya está registrado. Inicia sesión para ver tu puntaje.",
+      };
+    }
+
+    const newAccount: UserAccount = {
+      name: cleanName,
+      email: cleanEmail,
+      school: cleanSchool,
+      city: "Huancayo, Junín",
+      avatarUrl: "/assets/avatar-geraldine.png",
+    };
+
+    accounts[cleanEmail] = {
+      account: newAccount,
+      password: cleanPass,
+      stats: INITIAL_STATS,
+    };
+    saveStoredAccounts(accounts);
+
+    setIsAuthenticated(true);
+    setCurrentUser(newAccount);
+    setStats(INITIAL_STATS);
+
+    if (typeof window !== "undefined") {
+      localStorage.setItem("biowanka_auth", "true");
+      localStorage.setItem("biowanka_user", JSON.stringify(newAccount));
+      localStorage.setItem("biowanka_stats", JSON.stringify(INITIAL_STATS));
+    }
+
+    return { success: true };
   };
 
   const logout = () => {
@@ -217,7 +328,15 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const resetProgress = () => {
     setStats(INITIAL_STATS);
     if (typeof window !== "undefined") {
-      localStorage.removeItem("wanka_verde_stats");
+      localStorage.removeItem("biowanka_stats");
+      if (currentUser?.email) {
+        const accounts = loadStoredAccounts();
+        const key = currentUser.email.toLowerCase();
+        if (accounts[key]) {
+          accounts[key] = { ...accounts[key], stats: INITIAL_STATS };
+          saveStoredAccounts(accounts);
+        }
+      }
     }
   };
 
@@ -227,6 +346,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isAuthenticated,
         currentUser,
         login,
+        register,
         logout,
         stats,
         verifyAndCompleteObjective,

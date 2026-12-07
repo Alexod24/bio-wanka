@@ -18,13 +18,14 @@ import {
 import type { Map as LeafletMap, LayerGroup } from "leaflet";
 import { VerificationModal } from "@/components/VerificationModal";
 import { useGame } from "@/context/GameContext";
-import { getCurrentGPS, getDistanceMeters } from "@/lib/geo";
+import { getCurrentGPS, getDistanceMeters, watchCurrentGPS } from "@/lib/geo";
 import {
   loadSavedCustomPins,
   saveCustomPinsLocally,
   queueOfflineRecord,
   syncPendingOfflineRecords,
   getPendingOfflineCount,
+  fetchCloudSightings,
   type OfflineSightingRecord,
 } from "@/lib/offlineQueue";
 
@@ -252,12 +253,33 @@ export const MapExplorer: React.FC = () => {
   const [isOnline, setIsOnline] = useState(true);
   const [pendingSyncCount, setPendingSyncCount] = useState(0);
 
-  // Load saved custom pins and monitor online/offline sync
+  // Load saved custom pins, fetch cloud sightings, start real-time GPS watch, and monitor online/offline sync
   useEffect(() => {
     const saved = loadSavedCustomPins();
     if (saved.length > 0) {
       setUserCreatedPins(saved);
     }
+
+    // Fetch shared sightings from Supabase (if configured)
+    fetchCloudSightings().then((cloudPins) => {
+      if (cloudPins.length === 0) return;
+      setUserCreatedPins((prev) => {
+        const existingIds = new Set(prev.map((p) => p.id));
+        const merged = [...prev, ...cloudPins.filter((c) => !existingIds.has(c.id))];
+        saveCustomPinsLocally(merged as OfflineSightingRecord[]);
+        return merged;
+      });
+    });
+
+    // Real-time continuous GPS tracking
+    const stopWatch = watchCurrentGPS(
+      (pos) => {
+        setLiveGps(pos);
+      },
+      () => {
+        // Silent fallback if user hasn't granted GPS yet; button still lets them retry
+      }
+    );
 
     const updateOnlineStatus = async () => {
       const online = typeof navigator !== "undefined" ? navigator.onLine : true;
@@ -273,6 +295,7 @@ export const MapExplorer: React.FC = () => {
     window.addEventListener("online", updateOnlineStatus);
     window.addEventListener("offline", updateOnlineStatus);
     return () => {
+      stopWatch();
       window.removeEventListener("online", updateOnlineStatus);
       window.removeEventListener("offline", updateOnlineStatus);
     };
@@ -307,11 +330,23 @@ export const MapExplorer: React.FC = () => {
               ...m,
               lat: liveGps.lat,
               lng: liveGps.lng,
-              location: `GPS en vivo (±${liveGps.accuracy} m)`,
+              location: `Ubicación en vivo (${liveGps.lat.toFixed(4)}, ${liveGps.lng.toFixed(4)} · ±${liveGps.accuracy} m)`,
             }
           : m
       );
       const allData = [...baseMarkers, ...userCreatedPins];
+
+      // Draw real-time GPS accuracy halo around player if liveGps is active
+      if (liveGps) {
+        const radiusCircle = L.circle([liveGps.lat, liveGps.lng], {
+          radius: Math.min(liveGps.accuracy, 250),
+          color: "#10B981",
+          fillColor: "#34D399",
+          fillOpacity: 0.16,
+          weight: 1.5,
+        });
+        markersGroup.addLayer(radiusCircle);
+      }
 
       allData.forEach((item) => {
         const isPlayer = item.type === "player";
@@ -583,7 +618,7 @@ export const MapExplorer: React.FC = () => {
         <button
           onClick={handleLocateGPS}
           disabled={isLocating}
-          title="Ubicar mi GPS en vivo"
+          title="Centrar en mi ubicación en tiempo real"
           className={`h-9 px-3 rounded-2xl backdrop-blur-md flex items-center gap-1.5 shadow-md border text-[11px] font-black transition-all cursor-pointer ${
             liveGps
               ? "bg-emerald-600 text-white border-emerald-500"
@@ -591,8 +626,19 @@ export const MapExplorer: React.FC = () => {
           }`}
         >
           <LocateFixed className={`w-3.5 h-3.5 ${isLocating ? "animate-spin" : ""}`} />
-          <span className="hidden sm:inline">{liveGps ? `GPS ±${liveGps.accuracy}m` : "Mi GPS"}</span>
+          <span className="hidden sm:inline">{liveGps ? "GPS en vivo" : "Mi GPS"}</span>
         </button>
+
+        {liveGps && (
+          <button
+            onClick={() => setTempPinCoord({ lat: liveGps.lat, lng: liveGps.lng })}
+            title="Registrar planta en mi ubicación actual"
+            className="h-9 px-3 rounded-2xl bg-[#18181A] hover:bg-zinc-800 text-white shadow-md border border-white/15 text-[11px] font-black flex items-center gap-1 cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5 text-emerald-400" />
+            <span className="hidden md:inline">Registrar aquí</span>
+          </button>
+        )}
 
         <button
           onClick={handleCenterHuancayo}

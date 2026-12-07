@@ -19,7 +19,9 @@ import {
   ShieldCheck,
   MapPin,
   Play,
-  Pause
+  Pause,
+  Gamepad2,
+  Sparkles
 } from "lucide-react";
 import { useGame } from "@/context/GameContext";
 import { CommunitySection } from "@/components/CommunitySection";
@@ -199,7 +201,45 @@ export const LandingClean: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [spotlightOffset, setSpotlightOffset] = useState(0);
   const [featuredIdx, setFeaturedIdx] = useState(0);
+  const [selectedGameIdx, setSelectedGameIdx] = useState(0);
+  const [speciesIdx, setSpeciesIdx] = useState(0);
   const [videoOpen, setVideoOpen] = useState(false);
+
+  const LANDING_GAMES_SHOWCASE = [
+    {
+      badge: "Simulador 2D · Físicas",
+      titleStart: "Taller de Siembra ",
+      italicWord: "Quinual 2D",
+      desc: "Excava un hoyo de 35 cm en tierra andina, vierte compost, trasplanta un Quinual y protégelo con ichu contra las heladas.",
+      pts: "+35 pts",
+      controls: "Mouse / Táctil",
+      image: "/assets/game-2d-vector.jpg",
+      accent: "text-emerald-400",
+      glow: "from-emerald-500/20 via-transparent to-transparent",
+    },
+    {
+      badge: "Arcade 2D · 60 FPS",
+      titleStart: "Atrapa la ",
+      italicWord: "Lluvia Andina",
+      desc: "Muévete por el Valle del Mantaro recogiendo gotas de agua, semillas nativas y sol mientras esquivas la helada y la basura.",
+      pts: "+30 pts",
+      controls: "Teclado A-D / Táctil",
+      image: "/assets/quinual.jpg",
+      accent: "text-purple-400",
+      glow: "from-purple-500/20 via-transparent to-transparent",
+    },
+    {
+      badge: "Defensa & Quests",
+      titleStart: "Defensor de ",
+      italicWord: "la Cantuta",
+      desc: "Protege la flor nacional en tiempo real neutralizando plagas y granizo durante 25 segundos, o resuelve Quests por clics.",
+      pts: "+25 pts",
+      controls: "Reflejos + Quests",
+      image: "/assets/cantuta.jpg",
+      accent: "text-amber-400",
+      glow: "from-amber-500/20 via-transparent to-transparent",
+    },
+  ];
   const [pitchPlaying, setPitchPlaying] = useState(true);
   const [pitchScene, setPitchScene] = useState(0);
   const [mounted, setMounted] = useState(false);
@@ -235,28 +275,28 @@ export const LandingClean: React.FC = () => {
 
   const FEATURED_CASES = [
     {
-      eyebrow: "PROYECTO DESTACADO · VALLE DEL MANTARO",
-      titleStart: "Arraigados en visión,",
-      titleEnd: "hechos para ",
-      italicWord: "crecer.",
-      desc: "Una experiencia digital offline-first que une la belleza de la flora nativa de Huancayo con geolocalización GPS en vivo.",
-      cta: "Explorar el Mapa Satelital",
+      eyebrow: "ODS 15 · VIDA DE ECOSISTEMAS TERRESTRES",
+      titleStart: "Protegemos los bosques",
+      titleEnd: "nativos para ",
+      italicWord: "florecer.",
+      desc: "Alineados al ODS 15 de la ONU, frenamos la pérdida de biodiversidad en el Valle del Mantaro mapeando y conservando especies clave como el Quinual, la Cantuta y el Quishuar.",
+      cta: "Ver especies en el mapa",
     },
     {
-      eyebrow: "CIENCIA CIUDADANA · TORRE TORRE",
-      titleStart: "Protegiendo el",
-      titleEnd: "futuro del ",
-      italicWord: "Quinual.",
-      desc: "Registra ejemplares sin señal de internet gracias a nuestra PWA e IndexedDB y sincroniza al volver a la ciudad.",
-      cta: "Probar Verificación Multimodal",
+      eyebrow: "ODS 13 · ACCIÓN POR EL CLIMA",
+      titleStart: "Cosecha de agua",
+      titleEnd: "y resiliencia ",
+      italicWord: "andina.",
+      desc: "Nuestros bosques altoandinos regulan el ciclo hídrico frente al cambio climático. Con modo offline-first y GPS, registramos zonas críticas incluso sin señal en Torre Torre.",
+      cta: "Explorar monitoreo GPS",
     },
     {
-      eyebrow: "EDUCACIÓN GAMIFICADA · ODS 15",
-      titleStart: "Aprender jugando,",
-      titleEnd: "sembrar para ",
-      italicWord: "vivir.",
-      desc: "Simuladores 2D y retos escolares diseñados para formar a la nueva generación de guardianes ambientales Wanka.",
-      cta: "Abrir Consola de Juegos",
+      eyebrow: "ODS 4 · EDUCACIÓN AMBIENTAL DE CALIDAD",
+      titleStart: "Ciencia ciudadana",
+      titleEnd: "que enseña a ",
+      italicWord: "cuidar.",
+      desc: "Cumplimos la meta 4.7 de desarrollo sostenible formando a estudiantes y familias de Huancayo con simuladores 2D, trivias botánicas y misiones verificables.",
+      cta: "Probar juegos educativos",
     },
   ];
 
@@ -821,143 +861,146 @@ export const LandingClean: React.FC = () => {
           </section>
 
           {/* ============================================================ */}
-          {/* 3. CATÁLOGO EDITORIAL DE ESPECIES NATIVAS                    */}
+          {/* 3. CARRUSEL INMERSIVO DE ESPECIES NATIVAS (Reference Style)  */}
           {/* ============================================================ */}
-          <section id="especies" className="w-full py-16 sm:py-20 px-4 sm:px-8">
-            <div className="max-w-6xl mx-auto">
-              <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-                <div>
-                  <span className="text-xs font-bold uppercase tracking-widest text-emerald-500">
-                    Biodiversidad del Mantaro
-                  </span>
-                  <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mt-1">
-                    Especies nativas{" "}
-                    <span className="font-editorial italic font-normal text-emerald-500">
-                      que protegemos
-                    </span>
-                  </h2>
-                </div>
+          <section
+            id="especies"
+            className="w-full relative overflow-hidden min-h-[560px] sm:min-h-[620px] flex flex-col justify-between bg-[#09090B] text-white"
+          >
+            {/* Full-Bleed Active Species Background (Desaturated + Blur for Text Contrast) */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={FEATURE_CARDS[speciesIdx].image}
+              alt={FEATURE_CARDS[speciesIdx].title}
+              className="absolute inset-0 w-full h-full object-cover object-center transition-all duration-700 scale-110 blur-md brightness-[0.48] saturate-[0.65]"
+            />
+            {/* Cinematic Dark Gradient Overlay */}
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/45" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/55" />
 
-                <div className="flex flex-wrap items-center gap-2">
-                  {[
-                    { id: "all", label: "Todas" },
-                    { id: "especies", label: "Flora Emblemática" },
-                    { id: "valle", label: "Árboles Protectores" },
-                    { id: "comunidad", label: "Comunidad" },
-                  ].map((tab) => (
-                    <button
-                      key={tab.id}
-                      onClick={() => setActiveTab(tab.id as "all" | "especies" | "valle" | "comunidad")}
-                      className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                        activeTab === tab.id
-                          ? isDark
-                            ? "bg-white text-[#09090B]"
-                            : "bg-[#18181A] text-white"
-                          : isDark
-                          ? "bg-white/5 text-zinc-400 hover:text-white border border-white/10"
-                          : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
+            <div className="relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-10 py-14 sm:py-16 flex-1 flex flex-col justify-between">
+              
+              {/* Top Section Eyebrow */}
+              <div className="flex items-center justify-between mb-6">
+                <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-emerald-300">
+                  Biodiversidad del Mantaro · Especies Nativas
+                </span>
+                <span className="hidden sm:inline-block text-xs font-bold text-white/70">
+                  Haz clic en una tarjeta para explorar
+                </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filteredCards.map((card) => (
-                  <div
-                    key={card.id}
-                    className={`group rounded-[2rem] border p-5 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 ${
-                      isDark
-                        ? "bg-white/[0.03] border-white/10 hover:border-emerald-500/40"
-                        : "bg-white border-slate-200/90 hover:border-slate-300 hover:shadow-lg"
-                    }`}
-                  >
-                    <div>
-                      <div className="relative aspect-16/10 rounded-2xl overflow-hidden mb-5 bg-zinc-900">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={card.image}
-                          alt={card.title}
-                          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                        />
-                        <div className="absolute top-3 left-3 bg-black/70 backdrop-blur-xs px-3 py-1 rounded-full text-[10px] font-bold text-white uppercase tracking-wider">
-                          {card.tag}
-                        </div>
-                        <div className="absolute top-3 right-3 bg-emerald-400 text-[#09090B] px-2.5 py-1 rounded-full text-[10px] font-extrabold">
-                          {card.points}
-                        </div>
-                      </div>
+              {/* Main 12-Col Split: Left Active Species Info | Right Vertical Cards Carousel */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-auto">
+                
+                {/* Left Column: Active Species Showcase */}
+                <div className="lg:col-span-5 flex flex-col items-start">
+                  <div className="w-8 h-[2px] bg-white/80 mb-3" />
+                  <span className="text-xs sm:text-sm font-medium text-zinc-200 tracking-wide mb-1">
+                    {FEATURE_CARDS[speciesIdx].tag} · {FEATURE_CARDS[speciesIdx].scientificName}
+                  </span>
 
-                      <div className="mb-2">
-                        <span className="text-[11px] font-editorial italic text-emerald-500">
-                          {card.scientificName}
-                        </span>
-                        <h3 className="text-lg sm:text-xl font-bold tracking-tight">
-                          {card.title}
-                        </h3>
-                      </div>
+                  <h2 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-black font-heading uppercase tracking-tight leading-[0.98] text-white mb-4">
+                    {FEATURE_CARDS[speciesIdx].title}
+                  </h2>
 
-                      <p className={`text-xs sm:text-sm leading-relaxed mb-5 ${isDark ? "text-zinc-400" : "text-slate-500"}`}>
-                        {card.subtitle}
-                      </p>
-                    </div>
+                  <p className="text-xs sm:text-sm text-zinc-200 leading-relaxed max-w-md mb-7">
+                    {FEATURE_CARDS[speciesIdx].subtitle}
+                  </p>
 
+                  <div className="flex flex-wrap items-center gap-3.5">
+                    <span className="px-4 py-2.5 rounded-full bg-amber-400 text-[#09090B] flex items-center justify-center text-xs font-black whitespace-nowrap shadow-lg shrink-0">
+                      ★ {FEATURE_CARDS[speciesIdx].points}
+                    </span>
                     <Link
-                      href={card.href}
-                      className={`inline-flex items-center justify-between pt-3.5 border-t text-xs font-bold transition-colors ${
-                        isDark
-                          ? "border-white/10 text-zinc-200 group-hover:text-emerald-400"
-                          : "border-slate-100 text-[#18181A] group-hover:text-[#1D5B34]"
-                      }`}
+                      href="/explora"
+                      className="inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full border border-white/50 hover:border-white bg-white/10 hover:bg-white text-white hover:text-[#09090B] text-xs font-bold uppercase tracking-wider backdrop-blur-md transition-all active:scale-95"
                     >
-                      <span>{card.linkText}</span>
-                      <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                      <span>{FEATURE_CARDS[speciesIdx].linkText}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
-                ))}
+                </div>
+
+                {/* Right Column: 3 Full Vertical Portrait Cards (Zero Clipping) */}
+                <div className="lg:col-span-7 grid grid-cols-3 gap-3.5 sm:gap-4 pt-2 pb-2">
+                  {[1, 2, 3].map((offset) => {
+                    const cardIndex = (speciesIdx + offset) % FEATURE_CARDS.length;
+                    const item = FEATURE_CARDS[cardIndex];
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setSpeciesIdx(cardIndex)}
+                        className="group relative w-full aspect-3/4 rounded-2xl overflow-hidden border border-white/20 hover:border-emerald-400 shadow-2xl transition-all duration-300 hover:-translate-y-2 text-left cursor-pointer"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={item.image}
+                          alt={item.title}
+                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent" />
+
+                        <div className="absolute top-3 right-3 bg-black/60 backdrop-blur-xs text-emerald-300 px-2 py-0.5 rounded-full text-[10px] font-bold">
+                          {item.points}
+                        </div>
+
+                        <div className="absolute inset-x-0 bottom-0 p-4">
+                          <div className="w-4 h-[1.5px] bg-white/70 mb-1.5" />
+                          <span className="text-[10px] text-zinc-300 block truncate">
+                            {item.tag}
+                          </span>
+                          <h3 className="text-sm sm:text-base font-black font-heading uppercase tracking-tight text-white leading-tight mt-0.5">
+                            {item.title}
+                          </h3>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
               </div>
-            </div>
-          </section>
 
-          {/* ============================================================ */}
-          {/* 4. COLLAGE VISUAL DE FLORA & ECOSISTEMA                      */}
-          {/* ============================================================ */}
-          <section className="w-full py-10 sm:py-12 overflow-hidden relative">
-            <div
-              className={`pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-32 z-10 bg-gradient-to-r ${
-                isDark ? "from-[#09090B] to-transparent" : "from-white to-transparent"
-              }`}
-            />
-            <div
-              className={`pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-32 z-10 bg-gradient-to-l ${
-                isDark ? "from-[#09090B] to-transparent" : "from-white to-transparent"
-              }`}
-            />
-
-            <div className="max-w-7xl mx-auto px-4">
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-3 sm:gap-4">
-                {COLLAGE_GALLERY.map((item, idx) => (
-                  <Link
-                    key={idx}
-                    href="/explora"
-                    className={`group relative aspect-square rounded-2xl overflow-hidden border transition-all duration-300 hover:scale-[1.03] ${
-                      isDark ? "border-white/10 bg-zinc-900" : "border-slate-200 bg-slate-100"
-                    }`}
+              {/* Bottom Controls Bar: <  >  Progress Line  01 */}
+              <div className="flex items-center justify-between gap-6 pt-8 mt-4">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSpeciesIdx((prev) => (prev - 1 + FEATURE_CARDS.length) % FEATURE_CARDS.length)
+                    }
+                    aria-label="Especie anterior"
+                    className="w-10 h-10 rounded-full border border-white/30 bg-white/10 hover:bg-white hover:text-[#09090B] flex items-center justify-center transition-colors cursor-pointer"
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={item.src}
-                      alt={item.label}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/75 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
-                      <span className="text-[10px] font-bold text-white">{item.label}</span>
-                    </div>
-                  </Link>
-                ))}
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSpeciesIdx((prev) => (prev + 1) % FEATURE_CARDS.length)}
+                    aria-label="Siguiente especie"
+                    className="w-10 h-10 rounded-full border border-white/30 bg-white/10 hover:bg-white hover:text-[#09090B] flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {/* Progress Track */}
+                <div className="flex-1 h-[2px] bg-white/20 rounded-full overflow-hidden max-w-md hidden sm:block">
+                  <div
+                    className="h-full bg-amber-400 transition-all duration-500"
+                    style={{
+                      width: `${((speciesIdx + 1) / FEATURE_CARDS.length) * 100}%`,
+                    }}
+                  />
+                </div>
+
+                {/* Big Slide Number */}
+                <span className="text-3xl sm:text-4xl font-black font-heading tracking-tight text-white">
+                  0{speciesIdx + 1}
+                </span>
               </div>
+
             </div>
           </section>
 
@@ -1007,32 +1050,33 @@ export const LandingClean: React.FC = () => {
                 </Link>
               </div>
 
-              {/* Featured 2D Game Visual Showcase Banner */}
-              <Link
-                href="/explora"
-                className={`group block relative rounded-[2.25rem] overflow-hidden border mb-8 transition-all duration-300 hover:shadow-2xl ${
+              {/* Featured 2D Game Interactive Showcase Banner */}
+              <div
+                className={`group relative rounded-[2.25rem] overflow-hidden border mb-8 transition-all duration-500 shadow-2xl ${
                   isDark
-                    ? "border-white/15 bg-zinc-900/80 hover:border-emerald-500/40"
-                    : "border-slate-200 bg-white hover:border-emerald-400 shadow-lg"
+                    ? "border-white/15 bg-zinc-900/90"
+                    : "border-slate-200 bg-white"
                 }`}
               >
                 <div className="relative aspect-16/9 sm:aspect-21/9 w-full overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/assets/game-2d-preview.jpg"
-                    alt="Vista previa del simulador 2D de siembra de Quinual en BioWanka"
-                    className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-700"
+                    src={LANDING_GAMES_SHOWCASE[selectedGameIdx].image}
+                    alt={LANDING_GAMES_SHOWCASE[selectedGameIdx].titleStart}
+                    className="w-full h-full object-cover object-center transition-all duration-700 group-hover:scale-[1.03]"
                   />
                   {/* Gradient overlay for crisp HUD legibility */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/15" />
 
                   {/* Top-left floating Game HUD Pills */}
                   <div className="absolute top-4 left-4 sm:top-6 sm:left-6 flex flex-wrap items-center gap-2">
-                    <span className="bg-black/70 backdrop-blur-md text-emerald-300 border border-emerald-400/30 px-3.5 py-1 rounded-full text-[11px] font-bold">
-                      🕹️ Motor 2D · 60 FPS
+                    <span className="inline-flex items-center gap-1.5 bg-black/70 backdrop-blur-md text-emerald-300 border border-emerald-400/30 px-3.5 py-1 rounded-full text-[11px] font-bold">
+                      <Gamepad2 className="w-3.5 h-3.5" />
+                      <span>Motor 2D · 60 FPS</span>
                     </span>
-                    <span className="bg-black/70 backdrop-blur-md text-amber-300 border border-amber-400/30 px-3.5 py-1 rounded-full text-[11px] font-bold">
-                      ★ +35 PTS por siembra
+                    <span className="inline-flex items-center gap-1.5 bg-black/70 backdrop-blur-md text-amber-300 border border-amber-400/30 px-3.5 py-1 rounded-full text-[11px] font-bold">
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>{LANDING_GAMES_SHOWCASE[selectedGameIdx].pts} por partida</span>
                     </span>
                   </div>
 
@@ -1040,259 +1084,230 @@ export const LandingClean: React.FC = () => {
                   <div className="absolute inset-x-0 bottom-0 p-5 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                     <div>
                       <span className="text-[11px] font-bold uppercase tracking-widest text-emerald-300">
-                        Experiencia Interactiva Destacada
+                        {LANDING_GAMES_SHOWCASE[selectedGameIdx].badge} · {LANDING_GAMES_SHOWCASE[selectedGameIdx].controls}
                       </span>
-                      <h3 className="text-2xl sm:text-3xl font-bold text-white tracking-tight mt-0.5">
-                        Taller de Siembra{" "}
+                      <h3 className="text-2xl sm:text-4xl font-bold text-white tracking-tight mt-0.5">
+                        {LANDING_GAMES_SHOWCASE[selectedGameIdx].titleStart}
                         <span className="font-editorial italic font-normal text-emerald-300">
-                          Quinual 2D
+                          {LANDING_GAMES_SHOWCASE[selectedGameIdx].italicWord}
                         </span>
                       </h3>
-                      <p className="text-xs sm:text-sm text-zinc-200 max-w-xl mt-1">
-                        Excava la tierra andina, agrega compost, planta el Quinual y protégelo de las heladas con físicas reales en tiempo real.
+                      <p className="text-xs sm:text-sm text-zinc-200 max-w-xl mt-1.5">
+                        {LANDING_GAMES_SHOWCASE[selectedGameIdx].desc}
                       </p>
                     </div>
 
-                    <span className="inline-flex items-center gap-2 bg-emerald-400 group-hover:bg-emerald-300 text-[#09090B] px-6 py-3 rounded-full text-xs sm:text-sm font-extrabold shadow-lg transition-all shrink-0 self-start sm:self-end">
+                    <Link
+                      href="/explora"
+                      className="inline-flex items-center gap-2 bg-emerald-400 hover:bg-emerald-300 text-[#09090B] px-6 py-3 rounded-full text-xs sm:text-sm font-extrabold shadow-lg transition-all shrink-0 self-start sm:self-end active:scale-95"
+                    >
                       <span>Jugar ahora</span>
-                      <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                    </span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
                   </div>
                 </div>
-              </Link>
+              </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {[
-                  {
-                    badge: "Simulador 2D · Físicas",
-                    title: "Siembra tu ",
-                    italic: "Planta en 2D",
-                    desc: "Cava un hoyo de 35 cm, vierte compost, trasplanta un Quinual y protégelo con ichu contra las heladas andinas.",
-                    pts: "+35 pts",
-                    glow: "from-emerald-500/20 via-transparent to-transparent",
-                    accent: "text-emerald-400",
-                    tag: "Mouse / Táctil",
-                  },
-                  {
-                    badge: "Arcade 2D · 60 FPS",
-                    title: "Atrapa la ",
-                    italic: "Lluvia Andina",
-                    desc: "Recoge gotas de agua, semillas nativas y sol del Mantaro mientras esquivas heladas y residuos.",
-                    pts: "+30 pts",
-                    glow: "from-purple-500/20 via-transparent to-transparent",
-                    accent: "text-purple-400",
-                    tag: "Teclado ⬅️ ➡️ / Táctil",
-                  },
-                  {
-                    badge: "Defensa & Quests",
-                    title: "Defensor de ",
-                    italic: "la Cantuta",
-                    desc: "Protege la flor sagrada de plagas y heladas en tiempo real o resuelve las Quests guiadas por clics.",
-                    pts: "+25 pts",
-                    glow: "from-amber-500/20 via-transparent to-transparent",
-                    accent: "text-amber-400",
-                    tag: "Reflejos + Quests",
-                  },
-                ].map((item, idx) => (
-                  <Link
-                    key={idx}
-                    href="/explora"
-                    className={`group relative rounded-[2rem] border p-7 flex flex-col justify-between overflow-hidden transition-all duration-300 hover:-translate-y-1 ${
-                      isDark
-                        ? "bg-white/[0.03] border-white/10 hover:border-emerald-500/40"
-                        : "bg-white border-slate-200/90 hover:border-slate-300 hover:shadow-xl"
-                    }`}
-                  >
-                    {/* Subtle Ambient Glow */}
+              {/* Interactive 3-Card Game Selector */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                {LANDING_GAMES_SHOWCASE.map((item, idx) => {
+                  const isSelected = selectedGameIdx === idx;
+                  return (
                     <div
-                      className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${item.glow} opacity-60 group-hover:opacity-100 transition-opacity`}
-                    />
-
-                    <div className="relative z-10">
-                      <div className="flex items-center justify-between gap-2 mb-6">
-                        <span className={`text-[11px] font-bold uppercase tracking-wider ${item.accent}`}>
-                          {item.badge}
-                        </span>
-                        <span
-                          className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold ${
-                            isDark ? "bg-white/10 text-white" : "bg-slate-100 text-[#18181A]"
-                          }`}
-                        >
-                          {item.pts}
-                        </span>
-                      </div>
-
-                      <h3 className="text-2xl font-bold tracking-tight mb-3">
-                        {item.title}
-                        <span className={`font-editorial italic font-normal ${item.accent}`}>
-                          {item.italic}
-                        </span>
-                      </h3>
-
-                      <p className={`text-xs sm:text-sm leading-relaxed mb-6 ${isDark ? "text-zinc-400" : "text-slate-600"}`}>
-                        {item.desc}
-                      </p>
-                    </div>
-
-                    <div
-                      className={`relative z-10 pt-4 border-t flex items-center justify-between text-xs font-bold ${
-                        isDark ? "border-white/10 text-zinc-300" : "border-slate-100 text-[#18181A]"
+                      key={idx}
+                      onClick={() => setSelectedGameIdx(idx)}
+                      className={`group relative rounded-[2rem] border p-6 sm:p-7 flex flex-col justify-between overflow-hidden transition-all duration-300 cursor-pointer ${
+                        isSelected
+                          ? isDark
+                            ? "bg-white/[0.07] border-emerald-400/60 shadow-[0_0_30px_rgba(52,211,153,0.12)] -translate-y-1"
+                            : "bg-white border-emerald-500 shadow-xl -translate-y-1"
+                          : isDark
+                          ? "bg-white/[0.02] border-white/10 hover:border-white/25"
+                          : "bg-white border-slate-200/90 hover:border-slate-300 hover:shadow-md"
                       }`}
                     >
-                      <span className="opacity-75">{item.tag}</span>
-                      <span className="inline-flex items-center gap-1 group-hover:text-emerald-400 transition-colors">
-                        <span>Jugar en la app</span>
-                        <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-                      </span>
+                      <div
+                        className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${item.glow} ${
+                          isSelected ? "opacity-100" : "opacity-40 group-hover:opacity-80"
+                        } transition-opacity`}
+                      />
+
+                      <div className="relative z-10">
+                        <div className="flex items-center justify-between gap-2 mb-5">
+                          <span className={`text-[11px] font-bold uppercase tracking-wider ${item.accent}`}>
+                            {item.badge}
+                          </span>
+                          <span
+                            className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold ${
+                              isDark ? "bg-white/10 text-white" : "bg-slate-100 text-[#18181A]"
+                            }`}
+                          >
+                            {item.pts}
+                          </span>
+                        </div>
+
+                        <h3 className="text-xl sm:text-2xl font-bold tracking-tight mb-2.5">
+                          {item.titleStart}
+                          <span className={`font-editorial italic font-normal ${item.accent}`}>
+                            {item.italicWord}
+                          </span>
+                        </h3>
+
+                        <p className={`text-xs sm:text-sm leading-relaxed mb-5 ${isDark ? "text-zinc-400" : "text-slate-600"}`}>
+                          {item.desc}
+                        </p>
+                      </div>
+
+                      <div
+                        className={`relative z-10 pt-4 border-t flex items-center justify-between text-xs font-bold ${
+                          isDark ? "border-white/10 text-zinc-300" : "border-slate-100 text-[#18181A]"
+                        }`}
+                      >
+                        <span className="opacity-75">{item.controls}</span>
+                        <Link
+                          href="/explora"
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center gap-1 hover:text-emerald-400 transition-colors"
+                        >
+                          <span>Jugar en la app</span>
+                          <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                        </Link>
+                      </div>
                     </div>
-                  </Link>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </section>
 
           {/* ============================================================ */}
-          {/* 5. GUARDIANES DESTACADOS (COMUNIDAD EN LA LANDING)           */}
+          {/* 5. COMUNIDAD: "EQUIPO PEQUEÑO, BIO WANKA" (7 INTEGRANTES)    */}
           {/* ============================================================ */}
-          <section id="comunidad-guardianes" className="w-full pt-14 pb-10 px-4 sm:px-8">
-            <div className="max-w-5xl mx-auto text-center flex flex-col items-center">
-              <div
-                className={`inline-flex items-center gap-2 px-3.5 py-1 rounded-full border text-[11px] font-semibold tracking-wide mb-3 ${
-                  isDark
-                    ? "bg-white/[0.04] border-white/10 text-zinc-300"
-                    : "bg-slate-100 border-slate-200 text-slate-600"
-                }`}
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                <span>Comunidad Activa · Top Rangos</span>
-              </div>
-
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-6">
-                Guardianes del{" "}
+          <section
+            id="comunidad-guardianes"
+            className={`w-full relative overflow-hidden py-20 sm:py-28 px-4 sm:px-8 ${
+              isDark ? "bg-[#09090B] text-white" : "bg-[#FAF9F5] text-[#18181A]"
+            }`}
+          >
+            <div className="max-w-6xl mx-auto flex flex-col items-center text-center">
+              
+              {/* Top Heading */}
+              <span className="text-xs font-bold uppercase tracking-widest text-emerald-500 mb-2">
+                Nuestro Equipo Fundador · BioWanka
+              </span>
+              <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight mb-8 sm:mb-10">
+                Equipo pequeño,{" "}
                 <span className="font-editorial italic font-normal text-emerald-500">
-                  Valle del Mantaro
+                  gran impacto
                 </span>
               </h2>
 
-              <div className="relative w-full max-w-5xl mx-auto mt-2">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
-                  {visibleSpotlight.map((g, idx) => {
-                    const isCenter = idx === 1;
-                    return (
-                      <div
-                        key={`${g.handle}-${idx}`}
-                        className={`relative rounded-[1.75rem] border p-6 flex flex-col justify-between text-left transition-all duration-500 ${
-                          isCenter
-                            ? isDark
-                              ? "bg-gradient-to-b from-emerald-950/75 via-[#111914] to-[#0D0E0D] border-emerald-500/35 shadow-[0_0_50px_rgba(16,185,129,0.16)] md:scale-[1.03] z-10"
-                              : "bg-gradient-to-b from-[#DFF5E3] to-white border-emerald-300 shadow-xl md:scale-[1.03] z-10"
-                            : isDark
-                            ? "bg-white/[0.03] border-white/10 hover:border-white/20"
-                            : "bg-slate-50/80 border-slate-200/80 hover:border-slate-300"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between mb-5">
-                          <div className="flex items-center gap-1.5">
-                            <span
-                              className={`w-7 h-7 rounded-full border flex items-center justify-center ${
-                                isDark ? "border-white/15 bg-white/5 text-zinc-300" : "border-slate-200 bg-white text-slate-600"
-                              }`}
-                            >
-                              <Leaf className="w-3.5 h-3.5" />
-                            </span>
-                            <span
-                              className={`w-7 h-7 rounded-full border flex items-center justify-center ${
-                                isDark ? "border-white/15 bg-white/5 text-zinc-300" : "border-slate-200 bg-white text-slate-600"
-                              }`}
-                            >
-                              <ShieldCheck className="w-3.5 h-3.5" />
-                            </span>
-                          </div>
-                          <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${g.badgeColor}`}>
-                            {g.role}
-                          </span>
-                        </div>
-
-                        <div className="flex flex-col items-center text-center mb-5">
-                          <div
-                            className={`w-16 h-16 rounded-full overflow-hidden border-2 mb-3 shadow-md ${
-                              isCenter
-                                ? "border-emerald-400"
-                                : isDark
-                                ? "border-white/20"
-                                : "border-white"
-                            }`}
-                          >
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={g.avatar}
-                              alt={g.name}
-                              className="w-full h-full object-cover"
-                            />
-                          </div>
-                          <h3 className="text-base font-bold tracking-tight">
-                            {g.name}
-                          </h3>
-                          <span className={`text-[11px] ${isDark ? "text-zinc-400" : "text-slate-500"}`}>
-                            {g.handle}
-                          </span>
-                          <p
-                            className={`text-xs leading-relaxed mt-3 line-clamp-3 ${
-                              isDark ? "text-zinc-300" : "text-slate-600"
-                            }`}
-                          >
-                            {g.bio}
-                          </p>
-                        </div>
-
-                        <div className="flex items-center justify-center gap-2 pt-3 border-t border-white/10">
-                          {[g.statsA, g.statsB, g.statsC].map((st) => (
-                            <span
-                              key={st}
-                              className={`px-2.5 py-1 rounded-full text-[10px] font-bold border ${
-                                isDark
-                                  ? "bg-white/[0.04] border-white/10 text-zinc-300"
-                                  : "bg-white border-slate-200 text-slate-700"
-                              }`}
-                            >
-                              {st}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  })}
+              {/* Giant "Bio Wanka" Typography + 5 Real Team Photo Cards */}
+              <div className="relative w-full max-w-5xl mx-auto py-8 sm:py-14 flex flex-col items-center justify-center select-none">
+                
+                {/* Giant Background Text: Bio / Wanka */}
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none font-heading font-black tracking-tighter leading-[0.82] text-center ${
+                    isDark ? "text-zinc-800/75" : "text-stone-300/80"
+                  }`}
+                >
+                  <span className="block text-[6.5rem] sm:text-[11rem] md:text-[14rem]">
+                    Bio
+                  </span>
+                  <span className="block text-[5.5rem] sm:text-[9.5rem] md:text-[12.5rem]">
+                    Wanka
+                  </span>
                 </div>
 
-                <button
-                  onClick={() =>
-                    setSpotlightOffset(
-                      (prev) => (prev - 1 + SPOTLIGHT_GUARDIANS.length) % SPOTLIGHT_GUARDIANS.length
-                    )
-                  }
-                  aria-label="Guardián anterior"
-                  className={`hidden md:flex absolute -left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full border items-center justify-center shadow-lg transition-all cursor-pointer z-20 ${
-                    isDark
-                      ? "bg-[#18181B] border-white/15 text-white hover:bg-zinc-800"
-                      : "bg-white border-slate-200 text-[#18181A] hover:bg-slate-50"
-                  }`}
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={() =>
-                    setSpotlightOffset((prev) => (prev + 1) % SPOTLIGHT_GUARDIANS.length)
-                  }
-                  aria-label="Siguiente guardián"
-                  className={`hidden md:flex absolute -right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full border items-center justify-center shadow-lg transition-all cursor-pointer z-20 ${
-                    isDark
-                      ? "bg-[#18181B] border-white/15 text-white hover:bg-zinc-800"
-                      : "bg-white border-slate-200 text-[#18181A] hover:bg-slate-50"
-                  }`}
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
+                {/* 5 Floating Tilted Real Photo Cards Layered Over Giant Text */}
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="relative w-full h-full max-w-4xl mx-auto flex items-center justify-center">
+                    {[
+                      {
+                        name: "Integrante 01",
+                        role: "Exploración & Campo",
+                        avatar: "/assets/team-4.jpg",
+                        pos: "left-[4%] sm:left-[7%] top-[24%] w-24 h-28 sm:w-32 sm:h-38 -rotate-6 z-10",
+                        grad: "from-emerald-500 to-teal-700",
+                      },
+                      {
+                        name: "Integrante 02",
+                        role: "Líder Botánico",
+                        avatar: "/assets/team-3.jpg",
+                        pos: "left-[19%] sm:left-[22%] bottom-[10%] w-28 h-32 sm:w-40 sm:h-44 -rotate-3 z-30",
+                        grad: "from-amber-400 to-orange-600",
+                      },
+                      {
+                        name: "Integrante 03",
+                        role: "Fundadora BioWanka",
+                        avatar: "/assets/team-2.jpg",
+                        pos: "left-[40%] sm:left-[41%] top-[22%] w-26 h-30 sm:w-36 sm:h-42 rotate-2 z-20",
+                        grad: "from-orange-500 to-rose-600",
+                      },
+                      {
+                        name: "Integrante 04",
+                        role: "Desarrollo & 2D",
+                        avatar: "/assets/team-1.jpg",
+                        pos: "right-[18%] sm:right-[20%] top-[14%] w-28 h-32 sm:w-40 sm:h-44 rotate-4 z-30",
+                        grad: "from-rose-500 to-amber-500",
+                      },
+                      {
+                        name: "Integrante 05",
+                        role: "Educación ODS 15",
+                        avatar: "/assets/team-5.png",
+                        pos: "right-[4%] sm:right-[6%] bottom-[18%] w-24 h-28 sm:w-32 sm:h-38 -rotate-4 z-20",
+                        grad: "from-purple-500 to-indigo-700",
+                      },
+                    ].map((member, idx) => (
+                      <div
+                        key={idx}
+                        className={`group absolute ${member.pos} rounded-2xl overflow-hidden bg-gradient-to-br ${member.grad} p-1 shadow-2xl border border-white/30 transition-all duration-300 hover:scale-110 hover:rotate-0 hover:z-40 cursor-pointer`}
+                      >
+                        <div className="w-full h-full rounded-xl overflow-hidden relative bg-zinc-900">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={member.avatar}
+                            alt={member.name}
+                            className="w-full h-full object-cover"
+                          />
+                          {/* Hover Name & Role Overlay */}
+                          <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/90 via-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity text-left">
+                            <p className="text-[10px] sm:text-xs font-black text-white leading-tight truncate">
+                              {member.name}
+                            </p>
+                            <p className="text-[9px] font-bold text-emerald-300 truncate">
+                              {member.role}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
+
+              {/* Bottom Subtitle + CTA */}
+              <p className={`text-xs sm:text-sm max-w-md mt-6 mb-6 ${isDark ? "text-zinc-400" : "text-slate-600"}`}>
+                Somos 7 jóvenes de Huancayo uniendo tecnología, mapas satelitales y educación para rescatar la flora del Valle del Mantaro.
+              </p>
+
+              <button
+                onClick={() => {
+                  setLandingView("comunidad");
+                  setActiveNav("comunidad-guardianes");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className={`inline-flex items-center gap-2 px-7 py-3 rounded-full text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-md ${
+                  isDark
+                    ? "bg-white text-[#09090B] hover:bg-zinc-200"
+                    : "bg-[#18181A] text-white hover:bg-zinc-800"
+                }`}
+              >
+                <span>Ver Top Rangos de la Comunidad</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+
             </div>
           </section>
 
@@ -1489,219 +1504,231 @@ export const LandingClean: React.FC = () => {
           </section>
 
           {/* ============================================================ */}
-          {/* 6. "ÚNETE A LA COMUNIDAD" CTA (Artfolio Stamp Style)         */}
+          {/* 6. CTA FINAL DE ALTO IMPACTO (GRAN FINAL TRANSFORMACCIÓN)    */}
           {/* ============================================================ */}
-          <section id="resultados" className="w-full px-4 sm:px-8 py-14 sm:py-20">
-            <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-10">
-              
-              {/* Left Circular Stamp Badge */}
-              <div className="flex flex-col items-start gap-4">
-                <span className={`text-xs font-semibold ${isDark ? "text-zinc-400" : "text-slate-500"}`}>
-                  [bw] Únete ahora · ODS 15
-                </span>
-                <div
-                  className={`w-36 h-36 rounded-full border flex flex-col items-center justify-center relative ${
-                    isDark
-                      ? "border-white/15 bg-white/[0.02]"
-                      : "border-slate-200 bg-slate-50"
-                  }`}
-                >
-                  <div
-                    className={`w-24 h-24 rounded-full border border-dashed flex items-center justify-center ${
-                      isDark ? "border-emerald-500/40" : "border-emerald-700/30"
+          <section id="resultados" className="w-full px-4 sm:px-8 pt-12 pb-16">
+            <div
+              className={`max-w-6xl mx-auto relative rounded-[2.5rem] border overflow-hidden p-8 sm:p-14 lg:p-16 text-center flex flex-col items-center ${
+                isDark
+                  ? "bg-gradient-to-b from-emerald-950/55 via-[#0C120E] to-[#09090B] border-emerald-500/25 shadow-[0_0_80px_rgba(16,185,129,0.12)]"
+                  : "bg-gradient-to-b from-[#E7F7EB] via-[#F5FBF6] to-white border-emerald-200 shadow-xl"
+              }`}
+            >
+              {/* Subtle Ambient Emerald Glow */}
+              <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[520px] h-[260px] rounded-full bg-emerald-400/20 blur-[100px]" />
+
+              <div className="relative z-10 flex flex-col items-center max-w-2xl">
+                <div className="flex flex-wrap items-center justify-center gap-2 mb-5">
+                  <span
+                    className={`px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest border ${
+                      isDark
+                        ? "bg-emerald-500/15 border-emerald-400/30 text-emerald-300"
+                        : "bg-white border-emerald-200 text-[#1D5B34]"
                     }`}
                   >
-                    <span className="font-editorial italic text-2xl">bw</span>
-                  </div>
-                  <span className={`text-[9px] font-bold uppercase tracking-widest mt-1 ${isDark ? "text-zinc-500" : "text-slate-400"}`}>
-                    Huancayo · Perú
+                    TransformAcción Local UC · Gran Final
+                  </span>
+                  <span
+                    className={`px-3.5 py-1 rounded-full text-[11px] font-bold border ${
+                      isDark
+                        ? "bg-white/5 border-white/10 text-zinc-300"
+                        : "bg-white border-slate-200 text-slate-600"
+                    }`}
+                  >
+                    ODS 15 · ODS 13 · ODS 4
                   </span>
                 </div>
-              </div>
 
-              {/* Right Editorial CTA */}
-              <div className="text-center md:text-right flex flex-col items-center md:items-end">
-                <span className={`text-sm font-medium mb-1 ${isDark ? "text-zinc-400" : "text-slate-500"}`}>
-                  Comencemos hoy
-                </span>
-                <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-none mb-6">
-                  Únete a la{" "}
-                  <span className="block font-editorial italic font-normal text-emerald-400 mt-1">
-                    Comunidad
-                  </span>
+                <h2 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.08] mb-4">
+                  Haz que cada planta{" "}
+                  <span className="font-editorial italic font-normal text-emerald-500">
+                    cuente
+                  </span>{" "}
+                  en Huancayo
                 </h2>
-                <div className="flex flex-wrap items-center justify-center md:justify-end gap-3">
+
+                <p className={`text-xs sm:text-base leading-relaxed mb-8 ${isDark ? "text-zinc-300" : "text-slate-600"}`}>
+                  Explora el mapa satelital, registra ejemplares incluso sin conexión en Torre Torre y valida tu impacto ambiental con el código{" "}
+                  <code className={`font-mono font-bold px-2 py-0.5 rounded-md ${isDark ? "bg-white/10 text-emerald-300" : "bg-emerald-100 text-[#1D5B34]"}`}>
+                    BIOWANKA
+                  </code>
+                  .
+                </p>
+
+                {/* Primary & Secondary CTAs */}
+                <div className="flex flex-wrap items-center justify-center gap-3.5 mb-8">
                   <Link
                     href="/explora"
-                    className={`inline-flex items-center gap-2.5 px-6 py-3 rounded-full text-xs sm:text-sm font-bold transition-all active:scale-95 ${
-                      isDark
-                        ? "bg-white text-[#09090B] hover:bg-zinc-200"
-                        : "bg-[#18181A] text-white hover:bg-zinc-800"
-                    }`}
+                    className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full text-xs sm:text-sm font-extrabold bg-emerald-400 hover:bg-emerald-300 text-[#09090B] shadow-lg transition-all active:scale-95"
                   >
-                    <span>Explorar el mapa</span>
+                    <span>Abrir Mapa & Dashboard</span>
                     <ArrowRight className="w-4 h-4" />
                   </Link>
-                  <button
-                    onClick={() => {
-                      setLandingView("comunidad");
-                      setActiveNav("comunidad-guardianes");
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
-                    className={`px-6 py-3 rounded-full text-xs sm:text-sm font-bold border transition-all cursor-pointer ${
+                  <Link
+                    href="/login"
+                    className={`px-7 py-4 rounded-full text-xs sm:text-sm font-bold border transition-all active:scale-95 ${
                       isDark
-                        ? "border-white/15 bg-white/5 text-white hover:bg-white/10"
-                        : "border-slate-200 bg-white text-[#18181A] hover:bg-slate-50"
+                        ? "border-white/15 bg-white/[0.04] text-white hover:bg-white/10"
+                        : "border-slate-300 bg-white text-[#18181A] hover:bg-slate-50"
                     }`}
                   >
-                    Ver Top Rangos
-                  </button>
+                    Acceso Escolar
+                  </Link>
+                </div>
+
+                {/* Quick Tech Highlights Strip */}
+                <div className={`flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[11px] font-semibold ${isDark ? "text-zinc-400" : "text-slate-500"}`}>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                    PWA Offline-First (IndexedDB)
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                    GPS Haversine en Vivo
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                    Simuladores 2D a 60 FPS
+                  </span>
                 </div>
               </div>
-
             </div>
           </section>
         </>
       )}
 
       {/* ============================================================ */}
-      {/* 7. BENTO FOOTER (2-Column Artfolio Layout)                   */}
+      {/* 7. FOOTER EDITORIAL ESTRUCTURADO                             */}
       {/* ============================================================ */}
-      <footer className="w-full px-4 sm:px-8 pb-10 pt-4 mt-auto">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4">
-          
-          {/* Left Wide Bento Card */}
-          <div
-            className={`lg:col-span-8 rounded-[2rem] border p-7 sm:p-9 flex flex-col justify-between relative overflow-hidden min-h-[220px] ${
-              isDark
-                ? "bg-white/[0.02] border-white/10"
-                : "bg-slate-50 border-slate-200/80"
-            }`}
-          >
-            {/* Subtle giant watermark */}
-            <span
-              className={`pointer-events-none select-none font-editorial italic text-[9rem] leading-none absolute right-6 -bottom-6 ${
-                isDark ? "text-white/[0.03]" : "text-slate-900/[0.04]"
-              }`}
-            >
-              bw
-            </span>
-
-            <div>
-              <span className="text-xl font-bold tracking-tight">
-                Bio
-                <span className="font-editorial italic font-normal text-2xl text-emerald-500">
-                  wanka
-                </span>
-              </span>
-              <p className={`text-xs max-w-sm mt-2 leading-relaxed ${isDark ? "text-zinc-400" : "text-slate-500"}`}>
-                Empoderamos a estudiantes y ciudadanos del Valle del Mantaro para{" "}
-                <strong className={isDark ? "text-white" : "text-[#18181A]"}>conservar</strong> y{" "}
-                <strong className={isDark ? "text-white" : "text-[#18181A]"}>conectar</strong> con nuestra flora andina.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-4 pt-8 relative z-10">
-              <span className={`text-[11px] ${isDark ? "text-zinc-500" : "text-slate-400"}`}>
-                © 2026 BioWanka · Huancayo, Junín
-              </span>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {[
-                  { label: "Inicio", href: "/" },
-                  { label: "Dashboard", href: "/explora" },
-                  { label: "Acceso", href: "/login" },
-                ].map((lnk) => (
-                  <Link
-                    key={lnk.label}
-                    href={lnk.href}
-                    className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold border transition-colors ${
-                      isDark
-                        ? "border-white/10 bg-white/[0.03] text-zinc-300 hover:bg-white/10"
-                        : "border-slate-200 bg-white text-slate-600 hover:text-[#18181A]"
+      <footer
+        className={`w-full border-t px-4 sm:px-8 pt-12 pb-10 mt-auto ${
+          isDark ? "border-white/10 bg-[#09090B]" : "border-slate-200 bg-slate-50/70"
+        }`}
+      >
+        <div className="max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-white/10">
+            
+            {/* Brand & Mission (5 cols) */}
+            <div className="md:col-span-5 flex flex-col justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2.5 mb-3">
+                  <div
+                    className={`w-8 h-8 rounded-xl flex items-center justify-center ${
+                      isDark ? "bg-white/10 border border-white/15" : "bg-[#18181A]"
                     }`}
                   >
-                    {lnk.label}
-                  </Link>
-                ))}
+                    <Sprout className={`w-4 h-4 ${isDark ? "text-emerald-400" : "text-[#F4EFE0]"}`} />
+                  </div>
+                  <span className="text-xl font-bold tracking-tight">
+                    Bio
+                    <span className="font-editorial italic font-normal text-2xl text-emerald-500">
+                      wanka
+                    </span>
+                  </span>
+                </div>
+                <p className={`text-xs max-w-sm leading-relaxed ${isDark ? "text-zinc-400" : "text-slate-600"}`}>
+                  Plataforma de ciencia ciudadana, educación ambiental gamificada y conservación de flora nativa para Huancayo y el Valle del Mantaro.
+                </p>
               </div>
+              <span className={`text-[11px] font-semibold ${isDark ? "text-zinc-500" : "text-slate-500"}`}>
+                Huancayo, Junín · Perú · 3,250 m s.n.m.
+              </span>
             </div>
-          </div>
 
-          {/* Right Bento Card: Socials + Newsletter */}
-          <div
-            className={`lg:col-span-4 rounded-[2rem] border p-7 flex flex-col justify-between gap-6 ${
-              isDark
-                ? "bg-white/[0.02] border-white/10"
-                : "bg-slate-50 border-slate-200/80"
-            }`}
-          >
-            <div>
-              <p className="text-sm font-bold mb-3">
-                Explora la Red{" "}
-                <span className="font-editorial italic font-normal text-emerald-500">
-                  BioWanka
-                </span>
+            {/* Quick Navigation (3 cols) */}
+            <div className="md:col-span-3">
+              <p className={`text-[11px] font-bold uppercase tracking-widest mb-3.5 ${isDark ? "text-zinc-500" : "text-slate-400"}`}>
+                Navegación
               </p>
-              <div className="flex items-center gap-2">
+              <div className="grid grid-cols-2 gap-2 text-xs font-semibold">
                 {[
-                  { icon: Globe, label: "Web" },
-                  { icon: MapPin, label: "Huancayo" },
-                  { icon: Sprout, label: "ODS 15" },
-                ].map((s, i) => {
-                  const Icon = s.icon;
-                  return (
-                    <Link
-                      key={i}
-                      href="/explora"
-                      title={s.label}
-                      className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors ${
-                        isDark
-                          ? "border-white/10 bg-white/[0.04] text-zinc-300 hover:bg-white/10"
-                          : "border-slate-200 bg-white text-slate-600 hover:text-[#18181A]"
+                  { label: "Inicio", href: "#inicio" },
+                  { label: "Aprende", href: "#aprende" },
+                  { label: "Especies", href: "#especies" },
+                  { label: "Juega 2D", href: "#seccion-juega" },
+                  { label: "Comunidad", href: "#comunidad-guardianes" },
+                  { label: "Dashboard", href: "/explora" },
+                ].map((item) =>
+                  item.href.startsWith("#") ? (
+                    <a
+                      key={item.label}
+                      href={item.href}
+                      onClick={(e) => scrollToSection(e, item.href.slice(1))}
+                      className={`py-1 transition-colors ${
+                        isDark ? "text-zinc-300 hover:text-emerald-400" : "text-slate-600 hover:text-[#1D5B34]"
                       }`}
                     >
-                      <Icon className="w-4 h-4" />
+                      {item.label}
+                    </a>
+                  ) : (
+                    <Link
+                      key={item.label}
+                      href={item.href}
+                      className={`py-1 transition-colors ${
+                        isDark ? "text-emerald-400 hover:text-emerald-300" : "text-[#1D5B34] hover:underline"
+                      }`}
+                    >
+                      {item.label}
                     </Link>
-                  );
-                })}
+                  )
+                )}
               </div>
             </div>
 
-            <div>
-              <span className={`text-[11px] font-semibold block mb-2 ${isDark ? "text-zinc-400" : "text-slate-500"}`}>
-                Boletín Botánico Escolar
-              </span>
-              <form onSubmit={handleSubscribe} className="flex items-center gap-2">
-                <input
-                  type="email"
-                  required
-                  value={newsletterEmail}
-                  onChange={(e) => setNewsletterEmail(e.target.value)}
-                  placeholder="Tu correo institucional"
-                  className={`flex-1 rounded-full px-4 py-2 text-xs border focus:outline-hidden ${
-                    isDark
-                      ? "bg-white/[0.04] border-white/10 text-white placeholder-zinc-500 focus:border-emerald-400"
-                      : "bg-white border-slate-200 text-[#18181A] placeholder-slate-400 focus:border-[#18181A]"
-                  }`}
-                />
-                <button
-                  type="submit"
-                  aria-label="Suscribirse"
-                  className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-transform active:scale-95 cursor-pointer ${
-                    isDark ? "bg-white text-[#09090B]" : "bg-[#18181A] text-white"
-                  }`}
-                >
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </form>
-              {subscribed && (
-                <span className="text-[11px] text-emerald-400 font-bold mt-2 block">
-                  ¡Gracias por sumarte a BioWanka!
-                </span>
-              )}
+            {/* Newsletter & Institutional Contact (4 cols) */}
+            <div className="md:col-span-4 flex flex-col justify-between gap-4">
+              <div>
+                <p className={`text-[11px] font-bold uppercase tracking-widest mb-2 ${isDark ? "text-zinc-500" : "text-slate-400"}`}>
+                  Boletín Botánico Escolar
+                </p>
+                <p className={`text-xs mb-3 ${isDark ? "text-zinc-400" : "text-slate-600"}`}>
+                  Recibe retos ambientales y reportes de flora nativa en tu institución.
+                </p>
+                <form onSubmit={handleSubscribe} className="flex items-center gap-2">
+                  <input
+                    type="email"
+                    required
+                    value={newsletterEmail}
+                    onChange={(e) => setNewsletterEmail(e.target.value)}
+                    placeholder="Tu correo institucional"
+                    className={`flex-1 rounded-full px-4 py-2.5 text-xs border focus:outline-hidden ${
+                      isDark
+                        ? "bg-white/[0.04] border-white/15 text-white placeholder-zinc-500 focus:border-emerald-400"
+                        : "bg-white border-slate-200 text-[#18181A] placeholder-slate-400 focus:border-[#18181A]"
+                    }`}
+                  />
+                  <button
+                    type="submit"
+                    aria-label="Suscribirse"
+                    className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-transform active:scale-95 cursor-pointer ${
+                      isDark ? "bg-emerald-400 text-[#09090B]" : "bg-[#18181A] text-white"
+                    }`}
+                  >
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </form>
+                {subscribed && (
+                  <span className="text-[11px] text-emerald-400 font-bold mt-2 block">
+                    ¡Gracias por sumarte a BioWanka!
+                  </span>
+                )}
+              </div>
             </div>
+
           </div>
 
+          {/* Bottom Copyright Row */}
+          <div className={`pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] ${isDark ? "text-zinc-500" : "text-slate-500"}`}>
+            <span>© 2026 BioWanka · Ciencia Ciudadana del Valle del Mantaro</span>
+            <div className="flex items-center gap-4">
+              <Link href="/explora" className="hover:text-emerald-400 transition-colors">
+                Mapa Satelital
+              </Link>
+              <Link href="/login" className="hover:text-emerald-400 transition-colors">
+                Portal Escolar
+              </Link>
+            </div>
+          </div>
         </div>
       </footer>
 

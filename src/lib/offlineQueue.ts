@@ -86,6 +86,60 @@ export async function getPendingOfflineCount(): Promise<number> {
 }
 
 /**
+ * Descarga todos los avistamientos registrados en la nube (Supabase) para mostrarlos en el mapa compartido.
+ */
+export async function fetchCloudSightings(): Promise<OfflineSightingRecord[]> {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (!supabaseUrl || !supabaseKey) return [];
+  if (typeof navigator !== "undefined" && !navigator.onLine) return [];
+
+  try {
+    const res = await fetch(
+      `${supabaseUrl}/rest/v1/plant_sightings?select=*&order=created_at.desc&limit=100`,
+      {
+        headers: {
+          apikey: supabaseKey,
+          Authorization: `Bearer ${supabaseKey}`,
+        },
+      }
+    );
+    if (!res.ok) return [];
+    const rows = (await res.json()) as Array<{
+      id: string;
+      name: string;
+      scientific_name?: string;
+      description?: string;
+      location?: string;
+      lat: number;
+      lng: number;
+      photo_url?: string;
+      created_at?: string;
+    }>;
+
+    return rows.map((r) => ({
+      id: r.id,
+      name: r.name,
+      scientificName: r.scientific_name || "Especie registrada por la comunidad",
+      category: "Planta Comunitaria",
+      description: r.description || "Avistamiento verificado en el Valle del Mantaro.",
+      location: r.location || `Lat: ${Number(r.lat).toFixed(4)}, Lng: ${Number(r.lng).toFixed(4)}`,
+      lat: Number(r.lat),
+      lng: Number(r.lng),
+      type: "plant",
+      points: 25,
+      imageUrl: r.photo_url || "/assets/cantuta-mission.jpg",
+      expectedCode: "BIOWANKA",
+      createdAt: r.created_at || new Date().toISOString(),
+      synced: true,
+    }));
+  } catch {
+    return [];
+  }
+}
+
+/**
  * Envía un registro a Supabase REST si está configurado en variables de entorno,
  * o lo marca como sincronizado en el almacenamiento local/IndexedDB.
  */

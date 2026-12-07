@@ -57,3 +57,42 @@ export function getCurrentGPS(): Promise<GPSPosition> {
     );
   });
 }
+
+/**
+ * Escucha la ubicación GPS en tiempo real (watchPosition) para mover el marcador del usuario automáticamente.
+ */
+export function watchCurrentGPS(
+  onUpdate: (pos: GPSPosition) => void,
+  onError?: (err: Error) => void
+): () => void {
+  if (typeof window === "undefined" || !navigator.geolocation) {
+    onError?.(new Error("Tu navegador no soporta geolocalización GPS."));
+    return () => {};
+  }
+
+  const watchId = navigator.geolocation.watchPosition(
+    (pos) => {
+      onUpdate({
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude,
+        accuracy: Math.round(pos.coords.accuracy),
+      });
+    },
+    (err) => {
+      if (err.code === err.PERMISSION_DENIED) {
+        onError?.(new Error("Permiso de ubicación GPS denegado."));
+      } else {
+        onError?.(new Error("Señal GPS intermitente."));
+      }
+    },
+    {
+      enableHighAccuracy: true,
+      timeout: 15000,
+      maximumAge: 5000,
+    }
+  );
+
+  return () => {
+    navigator.geolocation.clearWatch(watchId);
+  };
+}
