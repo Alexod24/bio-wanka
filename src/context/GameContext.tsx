@@ -892,17 +892,118 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           const map = new Map<string, PlantSubmissionRequest>();
           prev.forEach((r) => map.set(r.id, r));
           cloudRequests.forEach((r) => map.set(r.id, r));
-          return Array.from(map.values()).sort(
+          const merged = Array.from(map.values()).sort(
             (a, b) =>
               new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
           );
+          if (
+            merged.length === prev.length &&
+            merged.every(
+              (m, i) =>
+                m.id === prev[i]?.id &&
+                m.status === prev[i]?.status &&
+                m.assignedInspector === prev[i]?.assignedInspector
+            )
+          ) {
+            return prev;
+          }
+          return merged;
         });
+
+        const officialReqs = cloudRequests.filter((r) => r.status === "official");
+        if (officialReqs.length > 0) {
+          setApprovedCommunityMissions((prev) => {
+            const existingIds = new Set(prev.map((m) => m.id));
+            const additions: PlantMarkerData[] = [];
+            officialReqs.forEach((target) => {
+              const missionId = `mission-${target.id}`;
+              if (existingIds.has(missionId)) return;
+              const badgeLabel =
+                target.requestType === "urgent_watering"
+                  ? "⚠️ Riego reportado por comunidad"
+                  : target.requestType === "care_task"
+                  ? "📏 Tarea de cuidado oficial"
+                  : "🏅 Ejemplar Oficial Verificado";
+              const badgeTone =
+                target.requestType === "urgent_watering"
+                  ? "orange"
+                  : target.requestType === "care_task"
+                  ? "blue"
+                  : "emerald";
+              const publishedCategory: MissionCategory =
+                target.requestType === "urgent_watering"
+                  ? "riego"
+                  : target.requestType === "care_task"
+                  ? "seguimiento"
+                  : "exploracion";
+
+              additions.push({
+                id: missionId,
+                name: target.name,
+                scientificName: target.scientificName || "Especie Nativa Verificada",
+                category:
+                  target.requestType === "urgent_watering"
+                    ? "Alerta de Riego"
+                    : target.requestType === "care_task"
+                    ? "Tarea de Cuidado"
+                    : `Ejemplar Oficial · ${target.botanicalFamily || "Flora Altoandina"}`,
+                missionCategory: publishedCategory,
+                description: target.traditionalUses
+                  ? `${target.description} Usos: ${target.traditionalUses}`
+                  : target.description,
+                location: target.zoneReference || target.location,
+                lat: target.lat,
+                lng: target.lng,
+                type: "plant",
+                points: 35,
+                imageUrl: target.photoUrl || "/assets/cantuta-mission.jpg",
+                expectedCode: target.assignedQrCode || "BIOWANKA",
+                curationStatus: "official",
+                discoveredBy: target.discoveredBy || target.submittedByName,
+                discoveredByInstitution:
+                  target.discoveredByInstitution || "Comunidad BioWanka",
+                botanicalFamily: target.botanicalFamily || "Flora Altoandina",
+                urgentBadge: {
+                  label: badgeLabel,
+                  tone: badgeTone,
+                },
+                question: {
+                  q: `¿En qué zona de Huancayo fue registrado este ejemplar oficial de ${target.name}?`,
+                  options: [
+                    target.zoneReference || target.location || "Valle del Mantaro, Huancayo",
+                    "Desierto costero",
+                    "Alta mar",
+                  ],
+                  correct: 0,
+                },
+              });
+            });
+            return additions.length > 0 ? [...additions, ...prev] : prev;
+          });
+        }
       }
     }
 
     void syncFromSupabase();
+    const intervalId = setInterval(() => {
+      if (typeof document === "undefined" || document.visibilityState === "visible") {
+        void syncFromSupabase();
+      }
+    }, 5000);
+
+    const handleFocus = () => {
+      void syncFromSupabase();
+    };
+    if (typeof window !== "undefined") {
+      window.addEventListener("focus", handleFocus);
+    }
+
     return () => {
       active = false;
+      clearInterval(intervalId);
+      if (typeof window !== "undefined") {
+        window.removeEventListener("focus", handleFocus);
+      }
     };
   }, []);
 

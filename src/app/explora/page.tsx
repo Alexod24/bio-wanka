@@ -81,7 +81,40 @@ export default function ExploraPage() {
 
   useEffect(() => {
     setMounted(true);
+    try {
+      const validTabs = new Set([
+        "overview",
+        "jardin",
+        "mapa",
+        "estadisticas",
+        "catalogo",
+        "comunidad",
+        "juega",
+        "admin",
+      ]);
+      const params = new URLSearchParams(window.location.search);
+      const urlTab = params.get("tab");
+      const savedTab = localStorage.getItem("biowanka_active_section");
+      const candidate = urlTab || savedTab;
+      if (candidate && validTabs.has(candidate)) {
+        setActiveSection(candidate);
+      }
+    } catch {
+      // ignore
+    }
   }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
+    try {
+      localStorage.setItem("biowanka_active_section", activeSection);
+      const url = new URL(window.location.href);
+      url.searchParams.set("tab", activeSection);
+      window.history.replaceState(null, "", url.toString());
+    } catch {
+      // ignore
+    }
+  }, [activeSection, mounted]);
 
   // Show friendly lock state if not logged in
   if (mounted && !isAuthenticated) {
