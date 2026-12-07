@@ -493,18 +493,33 @@ export const MapExplorer: React.FC = () => {
     mapInstanceRef.current?.zoomOut();
   };
 
-  const handleCenterHuancayo = () => {
-    mapInstanceRef.current?.setView([-12.0651, -75.2049], 14, { animate: true });
-    setSelectedMarker(MARKERS_DATA[0]);
-  };
-
   const handleLocateGPS = async () => {
     setIsLocating(true);
     setGpsError(null);
     try {
-      const pos = await getCurrentGPS();
+      const pos = liveGps || (await getCurrentGPS());
       setLiveGps(pos);
-      mapInstanceRef.current?.setView([pos.lat, pos.lng], 16, { animate: true });
+      mapInstanceRef.current?.flyTo([pos.lat, pos.lng], 17, {
+        animate: true,
+        duration: 1.1,
+      });
+      setSelectedMarker({
+        ...MARKERS_DATA[0],
+        lat: pos.lat,
+        lng: pos.lng,
+        location: `Tu ubicación actual (${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)} · ±${pos.accuracy} m)`,
+      });
+
+      // Also refresh live GPS position in background for maximum accuracy
+      getCurrentGPS()
+        .then((fresh) => {
+          setLiveGps(fresh);
+          mapInstanceRef.current?.flyTo([fresh.lat, fresh.lng], 17, {
+            animate: true,
+            duration: 0.8,
+          });
+        })
+        .catch(() => {});
     } catch (err) {
       setGpsError(err instanceof Error ? err.message : "No se pudo obtener GPS.");
       setTimeout(() => setGpsError(null), 4000);
@@ -629,23 +644,32 @@ export const MapExplorer: React.FC = () => {
           <span className="hidden sm:inline">{liveGps ? "GPS en vivo" : "Mi GPS"}</span>
         </button>
 
-        {liveGps && (
-          <button
-            onClick={() => setTempPinCoord({ lat: liveGps.lat, lng: liveGps.lng })}
-            title="Registrar planta en mi ubicación actual"
-            className="h-9 px-3 rounded-2xl bg-[#18181A] hover:bg-zinc-800 text-white shadow-md border border-white/15 text-[11px] font-black flex items-center gap-1 cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5 text-emerald-400" />
-            <span className="hidden md:inline">Registrar aquí</span>
-          </button>
-        )}
+        <button
+          id="tour-register-plant"
+          onClick={() => {
+            if (liveGps) {
+              setTempPinCoord({ lat: liveGps.lat, lng: liveGps.lng });
+            } else if (mapInstanceRef.current) {
+              const center = mapInstanceRef.current.getCenter();
+              setTempPinCoord({ lat: center.lat, lng: center.lng });
+            } else {
+              setTempPinCoord({ lat: -12.0651, lng: -75.2049 });
+            }
+          }}
+          title="Registrar nueva planta"
+          className="h-9 px-3 rounded-2xl bg-[#18181A] hover:bg-zinc-800 text-white shadow-md border border-white/15 text-[11px] font-black flex items-center gap-1 cursor-pointer"
+        >
+          <Plus className="w-3.5 h-3.5 text-emerald-400" />
+          <span>Registrar Planta</span>
+        </button>
 
         <button
-          onClick={handleCenterHuancayo}
-          title="Centrar en Huancayo"
-          className="w-9 h-9 rounded-2xl bg-white/95 backdrop-blur-md hover:bg-white text-[#18181A] flex items-center justify-center shadow-md border border-slate-200/80 transition-transform active:rotate-45 cursor-pointer"
+          onClick={handleLocateGPS}
+          disabled={isLocating}
+          title="Hacer zoom en mi ubicación actual"
+          className="w-9 h-9 rounded-2xl bg-white/95 backdrop-blur-md hover:bg-white text-[#18181A] flex items-center justify-center shadow-md border border-slate-200/80 transition-transform active:scale-90 cursor-pointer"
         >
-          <Navigation className="w-4 h-4 text-[#18181A] transform -rotate-45" />
+          <Navigation className={`w-4 h-4 text-[#18181A] transform -rotate-45 ${isLocating ? "animate-pulse text-emerald-600" : ""}`} />
         </button>
       </div>
 

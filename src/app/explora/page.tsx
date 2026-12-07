@@ -7,6 +7,8 @@ import { MapExplorer } from "@/components/MapExplorer";
 import { VerificationModal } from "@/components/VerificationModal";
 import { CommunitySection } from "@/components/CommunitySection";
 import { GamesSection } from "@/components/GamesSection";
+import { OnboardingTour } from "@/components/OnboardingTour";
+import { WisdomTree } from "@/components/WisdomTree";
 import { NATIVE_PLANTS, CURRENT_MISSION } from "@/data/mockData";
 import { Plant } from "@/types";
 import { 
@@ -338,7 +340,7 @@ export default function ExploraPage() {
         <main className="flex-1 px-4 sm:px-8 lg:px-10 py-4 sm:py-5 flex flex-col gap-5 sm:gap-6 overflow-y-auto">
           
           {/* Quick View Switcher Pills (Horizontal swipeable on mobile) */}
-          <div className="flex items-center gap-2 border-b border-slate-100 pb-3.5 overflow-x-auto no-scrollbar -mx-1 px-1">
+          <div id="tour-nav-menu" className="flex items-center gap-2 border-b border-slate-100 pb-3.5 overflow-x-auto no-scrollbar -mx-1 px-1">
             {[
               { id: "overview", label: "Resumen (Isla 3D)" },
               { id: "mapa", label: "Mapa & Misiones" },
@@ -444,25 +446,21 @@ export default function ExploraPage() {
 
                     </div>
 
-                    {/* 3D Low-Poly Floating Andean Island */}
-                    <div className="md:col-span-7 flex items-center justify-center relative">
-                      <div className="relative w-full max-w-[360px] sm:max-w-[400px] aspect-square flex items-center justify-center group">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src="/assets/eco-island-3d.jpg"
-                          alt="Isla 3D Ecosistema Andino BioWanka"
-                          className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105 group-hover:-translate-y-1 select-none"
-                        />
+                    {/* Living PvZ-Style Tree of Wisdom (Grows with EcoPuntos from Level 0) */}
+                    <div className="md:col-span-7 flex flex-col items-center justify-center relative gap-3">
+                      <WisdomTree
+                        points={stats.points}
+                        level={stats.level}
+                        levelName={stats.levelName}
+                      />
 
-                        {/* Subtle interactive floating hotspot over the island */}
-                        <button
-                          onClick={() => setActiveSection("mapa")}
-                          className="absolute bottom-3 bg-white/95 hover:bg-[#18181A] text-[#18181A] hover:text-white border border-slate-200/90 px-4 py-1.5 rounded-full text-[11px] font-extrabold shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <Compass className="w-3.5 h-3.5 text-emerald-600" />
-                          <span>Ir al Mapa Satelital & Misiones →</span>
-                        </button>
-                      </div>
+                      <button
+                        onClick={() => setActiveSection("mapa")}
+                        className="bg-white/95 hover:bg-[#18181A] text-[#18181A] hover:text-white border border-slate-200/90 px-4 py-2 rounded-full text-[11px] font-extrabold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Compass className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>Explorar Mapa para hacer crecer tu árbol →</span>
+                      </button>
                     </div>
 
                   </div>
@@ -631,7 +629,7 @@ export default function ExploraPage() {
                 <div className="xl:col-span-4 flex flex-col gap-5">
                   
                   {/* Dark Promo Card: Misión Principal Cantuta */}
-                  <div className="relative bg-[#18181A] text-white rounded-[2.2rem] p-6 sm:p-7 flex flex-col justify-between min-h-[250px] overflow-hidden shadow-xl">
+                  <div id="tour-validation-card" className="relative bg-[#18181A] text-white rounded-[2.2rem] p-6 sm:p-7 flex flex-col justify-between min-h-[250px] overflow-hidden shadow-xl">
                     <div className="absolute -bottom-8 -right-6 w-44 h-44 pointer-events-none opacity-25">
                       <div className="w-36 h-24 rounded-2xl border border-white/60 transform rotate-[-18deg] translate-x-4 translate-y-6" />
                       <div className="w-36 h-24 rounded-2xl border border-white/40 transform rotate-[-8deg] translate-x-8 -translate-y-8" />
@@ -1223,6 +1221,14 @@ export default function ExploraPage() {
           }}
         />
       )}
+
+      {/* ============================================================ */}
+      {/* TUTORIAL INTERACTIVO GUIADO (ONBOARDING TOUR + GUÍA DEMO)    */}
+      {/* ============================================================ */}
+      <OnboardingTour
+        activeSection={activeSection}
+        onSelectSection={setActiveSection}
+      />
 
     </div>
   );

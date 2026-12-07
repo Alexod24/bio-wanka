@@ -110,9 +110,9 @@ function saveStoredAccounts(accounts: Record<string, StoredAccountEntry>) {
 
 const INITIAL_STATS: UserStats = {
   points: 0,
-  maxPoints: 250,
-  level: 1,
-  levelName: "Explorador Novato",
+  maxPoints: 300,
+  level: 0,
+  levelName: "Semilla Dormida",
   knownPlantsCount: 0,
   completedMissionsCount: 0,
   completedObjectives: {},
@@ -265,10 +265,12 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const calculateLevel = (points: number): { level: number; name: string } => {
-    if (points >= 200) return { level: 4, name: "Maestro Guardián Wanka" };
-    if (points >= 120) return { level: 3, name: "Protector de Bosques" };
-    if (points >= 50) return { level: 2, name: "Explorador Verde" };
-    return { level: 1, name: "Explorador Novato" };
+    if (points <= 0) return { level: 0, name: "Semilla Dormida" };
+    if (points >= 300) return { level: 5, name: "Árbol Maestro del Mantaro" };
+    if (points >= 200) return { level: 4, name: "Guardián Ancestral" };
+    if (points >= 120) return { level: 3, name: "Quinual en Flor" };
+    if (points >= 50) return { level: 2, name: "Árbol de la Sabiduría" };
+    return { level: 1, name: "Brote Despierto" };
   };
 
   const verifyAndCompleteObjective = (
